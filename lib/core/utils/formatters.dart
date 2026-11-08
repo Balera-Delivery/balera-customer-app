@@ -26,4 +26,20 @@ class Formatters {
     if (text.isEmpty) return text;
     return text[0].toUpperCase() + text.substring(1);
   }
+
+  static String timeAgo(DateTime? dateTime) {
+    if (dateTime == null) return '';
+    final difference = DateTime.now().difference(dateTime);
+    if (difference.inDays > 7) {
+      return date(dateTime);
+    } else if (difference.inDays >= 1) {
+      return '${difference.inDays}d ago';
+    } else if (difference.inHours >= 1) {
+      return '${difference.inHours}h ago';
+    } else if (difference.inMinutes >= 1) {
+      return '${difference.inMinutes}m ago';
+    } else {
+      return 'Just now';
+    }
+  }
 }

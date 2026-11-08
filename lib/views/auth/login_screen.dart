@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/balera_logo.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_text_field.dart';
+import '../../core/widgets/language_selector_sheet.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/language_provider.dart';
 import '../../services/storage_service.dart';
 import '../main/main_navigation_screen.dart';
 import '../splash/splash_screen.dart';
@@ -106,6 +109,43 @@ class _LoginScreenState extends State<LoginScreen> {
               }
             },
           ),
+          actions: [
+            InkWell(
+              onTap: () => LanguageSelectorSheet.show(context),
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                margin: const EdgeInsets.only(right: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.language_rounded, size: 16, color: AppColors.primary),
+                    const SizedBox(width: 5),
+                    Text(
+                      context.watch<LanguageProvider>().currentLanguageShortCode,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -163,20 +203,20 @@ class _LoginScreenState extends State<LoginScreen> {
                         // Card Header
                         Center(
                           child: Column(
-                            children: const [
+                            children: [
                               Text(
-                                'Welcome Back',
-                                style: TextStyle(
+                                context.l10n.welcomeBack,
+                                style: const TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900,
                                   color: AppColors.textPrimary,
                                   letterSpacing: -0.4,
                                 ),
                               ),
-                              SizedBox(height: 4),
+                              const SizedBox(height: 4),
                               Text(
-                                'Login to continue to your account',
-                                style: TextStyle(
+                                context.l10n.loginSubtitle,
+                                style: const TextStyle(
                                   fontSize: 13,
                                   color: AppColors.textSecondary,
                                   fontWeight: FontWeight.w500,
@@ -190,8 +230,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         // Phone Number Field
                         CustomTextField(
-                          label: 'Phone Number',
-                          hint: 'Enter your phone number',
+                          label: context.l10n.phoneNumber,
+                          hint: context.l10n.enterPhoneNumber,
                           controller: _identifierController,
                           keyboardType: TextInputType.phone,
                           validator: Validators.phone,
@@ -201,8 +241,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         // Password Field
                         CustomTextField(
-                          label: 'Password',
-                          hint: 'Enter your password',
+                          label: context.l10n.password,
+                          hint: context.l10n.enterPassword,
                           controller: _passwordController,
                           isPassword: true,
                           validator: Validators.password,
@@ -225,9 +265,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            child: const Text(
-                              'Forgot Password?',
-                              style: TextStyle(
+                            child: Text(
+                              context.l10n.forgotPassword,
+                              style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.primary,
@@ -240,7 +280,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         // Login Button
                         CustomButton(
-                          text: 'Login',
+                          text: context.l10n.login,
                           isLoading: authProvider.status == AuthStatus.loading,
                           onPressed: _handleLogin,
                         ),
@@ -269,9 +309,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       alignment: WrapAlignment.center,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        const Text(
-                          "Don't have an account? ",
-                          style: TextStyle(
+                        Text(
+                          '${context.l10n.dontHaveAccount} ',
+                          style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                             fontWeight: FontWeight.w500,
@@ -284,9 +324,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               MaterialPageRoute(builder: (_) => const RegisterScreen()),
                             );
                           },
-                          child: const Text(
-                            'Create Account',
-                            style: TextStyle(
+                          child: Text(
+                            context.l10n.createAccount,
+                            style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                               color: AppColors.primary,

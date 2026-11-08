@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../providers/delivery_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../services/storage_service.dart';
@@ -128,7 +129,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                           index: 0,
                           icon: Icons.home_outlined,
                           activeIcon: Icons.home_rounded,
-                          label: 'Home',
+                          label: context.l10n.home,
                           isSelected: _currentIndex == 0,
                           onTap: () => _onTabSelected(0),
                         ),
@@ -138,7 +139,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                           index: 1,
                           icon: Icons.inventory_2_outlined,
                           activeIcon: Icons.inventory_2_rounded,
-                          label: 'Orders',
+                          label: context.l10n.orders,
                           isSelected: _currentIndex == 1,
                           onTap: () => _onTabSelected(1),
                         ),
@@ -151,7 +152,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                           index: 2,
                           icon: Icons.notifications_outlined,
                           activeIcon: Icons.notifications_rounded,
-                          label: 'Alerts',
+                          label: context.l10n.alerts,
                           isSelected: _currentIndex == 2,
                           badgeCount: unreadCount,
                           onTap: () => _onTabSelected(2),
@@ -162,7 +163,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                           index: 3,
                           icon: Icons.person_outline_rounded,
                           activeIcon: Icons.person_rounded,
-                          label: 'Account',
+                          label: context.l10n.account,
                           isSelected: _currentIndex == 3,
                           onTap: () => _onTabSelected(3),
                         ),

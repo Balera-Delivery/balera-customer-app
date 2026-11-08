@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
+import '../../core/widgets/language_selector_sheet.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/language_provider.dart';
 import '../splash/splash_screen.dart';
 import 'about_us_screen.dart';
 import 'change_password_screen.dart';
@@ -17,6 +20,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final user = authProvider.currentUser;
+    final l10n = context.l10n;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -39,15 +43,15 @@ class ProfileScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Group 1: Account Settings Card
-                    _buildSectionTitle('ACCOUNT SETTINGS'),
+                    _buildSectionTitle(l10n.accountSettings),
                     const SizedBox(height: 8),
                     _buildCardContainer([
                       _buildCardMenuItem(
                         icon: Icons.person_outline_rounded,
                         iconColor: const Color(0xFF0052EA),
                         iconBg: const Color(0xFFEFF6FF),
-                        title: 'Edit Profile',
-                        subtitle: 'Update your name, phone and address',
+                        title: l10n.editProfile,
+                        subtitle: l10n.editProfileSub,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -60,8 +64,8 @@ class ProfileScreen extends StatelessWidget {
                         icon: Icons.lock_outline_rounded,
                         iconColor: const Color(0xFFD97706),
                         iconBg: const Color(0xFFFEF3C7),
-                        title: 'Change Password',
-                        subtitle: 'Manage and update your account password',
+                        title: l10n.changePassword,
+                        subtitle: l10n.changePasswordSub,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -74,8 +78,8 @@ class ProfileScreen extends StatelessWidget {
                         icon: Icons.notifications_none_rounded,
                         iconColor: const Color(0xFF16A34A),
                         iconBg: const Color(0xFFDCFCE7),
-                        title: 'Notification Settings',
-                        subtitle: 'Order updates, rider arrival and sound alerts',
+                        title: l10n.notificationSettings,
+                        subtitle: l10n.notificationSettingsSub,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -83,20 +87,31 @@ class ProfileScreen extends StatelessWidget {
                           );
                         },
                       ),
+                      const Divider(height: 1, color: Color(0xFFF1F5F9), indent: 72),
+                      _buildCardMenuItem(
+                        icon: Icons.language_rounded,
+                        iconColor: const Color(0xFF6366F1),
+                        iconBg: const Color(0xFFEEF2FF),
+                        title: l10n.languagePreference,
+                        subtitle: context.watch<LanguageProvider>().currentLanguageNativeName,
+                        onTap: () {
+                          LanguageSelectorSheet.show(context);
+                        },
+                      ),
                     ]),
 
                     const SizedBox(height: 24),
 
                     // Group 2: Support & Information Card
-                    _buildSectionTitle('SUPPORT & INFORMATION'),
+                    _buildSectionTitle(l10n.supportAndInfo),
                     const SizedBox(height: 8),
                     _buildCardContainer([
                       _buildCardMenuItem(
                         icon: Icons.headset_mic_outlined,
                         iconColor: const Color(0xFF0284C7),
                         iconBg: const Color(0xFFE0F2FE),
-                        title: 'Help & Customer Support',
-                        subtitle: 'Contact the Balera hotline and read the FAQ',
+                        title: l10n.helpSupport,
+                        subtitle: l10n.helpSupportSub,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -109,8 +124,8 @@ class ProfileScreen extends StatelessWidget {
                         icon: Icons.info_outline_rounded,
                         iconColor: const Color(0xFF7C3AED),
                         iconBg: const Color(0xFFEDE9FE),
-                        title: 'About Balera Delivery',
-                        subtitle: 'Our services across Bale Robe and beyond',
+                        title: l10n.aboutUs,
+                        subtitle: l10n.aboutUsSub,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -145,22 +160,22 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 14),
-                              const Expanded(
+                              Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Log Out',
-                                      style: TextStyle(
+                                      l10n.logout,
+                                      style: const TextStyle(
                                         fontSize: 14.5,
                                         fontWeight: FontWeight.w700,
                                         color: Color(0xFFDC2626),
                                       ),
                                     ),
-                                    SizedBox(height: 2),
+                                    const SizedBox(height: 2),
                                     Text(
-                                      'Sign out of this device safely',
-                                      style: TextStyle(
+                                      l10n.logoutSubtitle,
+                                      style: const TextStyle(
                                         fontSize: 12,
                                         color: Color(0xFF64748B),
                                       ),
@@ -182,10 +197,10 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(height: 28),
 
                     // App Version Footer
-                    const Center(
+                    Center(
                       child: Column(
                         children: [
-                          Text(
+                          const Text(
                             'Balera Delivery v1.0.0',
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -194,14 +209,30 @@ class ProfileScreen extends StatelessWidget {
                               color: Color(0xFF64748B),
                             ),
                           ),
-                          SizedBox(height: 2),
-                          Text(
+                          const SizedBox(height: 2),
+                          const Text(
                             'From Bale. Delivered Smart.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                               color: Color(0xFF94A3B8),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEFF6FF),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              l10n.verifiedCustomer,
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
+                              ),
                             ),
                           ),
                         ],
@@ -222,9 +253,10 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _buildTopHeader(BuildContext context, dynamic user) {
     final topPadding = MediaQuery.of(context).padding.top;
+    final l10n = context.l10n;
     final displayName = (user?.fullName != null && user!.fullName.toString().trim().isNotEmpty)
         ? user!.fullName.toString().trim()
-        : 'fayo';
+        : 'Customer';
     final displayPhone = (user?.phoneNumber != null && user!.phoneNumber.toString().trim().isNotEmpty)
         ? user!.phoneNumber.toString().trim()
         : '09XX XXX XXX';
@@ -261,9 +293,9 @@ class ProfileScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Settings & Profile',
-            style: TextStyle(
+          Text(
+            l10n.settingsAndProfile,
+            style: const TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 19,
               color: Colors.white,
@@ -348,9 +380,9 @@ class ProfileScreen extends StatelessWidget {
                           width: 1,
                         ),
                       ),
-                      child: const Text(
-                        'Verified Customer',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.verifiedCustomer,
+                        style: const TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -461,16 +493,17 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _confirmLogout(BuildContext context, AuthProvider authProvider) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('Confirm Logout', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-        content: const Text('Are you sure you want to log out of Balera Delivery?'),
+        title: Text(l10n.logoutConfirmTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+        content: Text(l10n.logoutConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+            child: Text(l10n.cancel, style: const TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -489,11 +522,10 @@ class ProfileScreen extends StatelessWidget {
                 );
               }
             },
-            child: const Text('Logout', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(l10n.logout, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
     );
   }
 }
-

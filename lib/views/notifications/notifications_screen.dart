@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../models/notification_model.dart';
@@ -29,6 +30,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     final notificationProvider = context.watch<NotificationProvider>();
     final notifications = notificationProvider.notifications;
+    final l10n = context.l10n;
 
     // Filter notification items
     final filteredList = notifications.where((n) {
@@ -80,7 +82,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           const SizedBox(height: 80),
                           EmptyStateView(
                             icon: Icons.notifications_none_rounded,
-                            title: 'No Alerts Found',
+                            title: l10n.noNotifications,
                             message: _selectedFilter == 'Unread'
                                 ? 'You have read all your alerts!'
                                 : 'No notifications match "$_selectedFilter" category.',
@@ -115,6 +117,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     NotificationProvider notificationProvider,
   ) {
     final topPadding = MediaQuery.of(context).padding.top;
+    final l10n = context.l10n;
     final filters = ['All', 'Unread', 'Orders', 'System'];
 
     return Container(
@@ -157,9 +160,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Alerts & Notices',
-                    style: TextStyle(
+                  Text(
+                    l10n.notifications,
+                    style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 22,
                       color: Colors.white,
@@ -219,7 +222,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     const SizedBox(width: 6),
                     IconButton(
                       icon: const Icon(Icons.delete_sweep_outlined, color: Colors.white, size: 20),
-                      tooltip: 'Clear All',
+                      tooltip: l10n.clearAll,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => _confirmClearAll(context, notificationProvider),
@@ -283,7 +286,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             ],
                             Flexible(
                               child: Text(
-                                filter,
+                                filter == 'All' ? l10n.all : filter,
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
@@ -309,7 +312,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // Alert / Notification Card
+  // Notification Card Item
   // ---------------------------------------------------------------------------
   Widget _buildNotificationCard(
     BuildContext context,
@@ -318,143 +321,115 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   ) {
     final styleInfo = _getAlertStyle(notif.title);
 
-    final timeString = notif.createdAt != null
-        ? Formatters.dateTime(notif.createdAt)
-        : 'Just now';
-
     return Dismissible(
-      key: Key(notif.id),
+      key: Key('notif_${notif.id}'),
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-          color: const Color(0xFFDC2626),
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.error,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 24),
       ),
       onDismissed: (_) {
         notificationProvider.deleteNotification(notif.id);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Notification removed'),
-            duration: Duration(seconds: 1),
-          ),
-        );
       },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: notif.isRead ? const Color(0xFFE2E8F0) : const Color(0xFF0052EA).withValues(alpha: 0.35),
-            width: notif.isRead ? 1.2 : 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: notif.isRead
-                  ? const Color(0xFF0F172A).withValues(alpha: 0.03)
-                  : const Color(0xFF0052EA).withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            if (!notif.isRead) {
+              notificationProvider.markAsRead(notif.id);
+            }
+          },
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: notif.isRead ? Colors.white : const Color(0xFFF0F5FF),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: notif.isRead ? const Color(0xFFE2E8F0) : const Color(0xFFBFDBFE),
+                width: notif.isRead ? 1.0 : 1.3,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: notif.isRead ? 0.03 : 0.06),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              if (!notif.isRead) {
-                notificationProvider.markAsRead(notif.id);
-              }
-            },
-            borderRadius: BorderRadius.circular(20),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Pastel Rounded Square Icon
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: styleInfo.bgColor,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Center(
-                      child: Icon(styleInfo.icon, color: styleInfo.iconColor, size: 22),
-                    ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: styleInfo.bgColor,
+                    borderRadius: BorderRadius.circular(13),
                   ),
-                  const SizedBox(width: 12),
-
-                  // Title, Message, Date
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                notif.title,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: notif.isRead ? FontWeight.w700 : FontWeight.w800,
-                                  color: const Color(0xFF0F172A),
-                                  letterSpacing: -0.2,
-                                ),
+                  child: Icon(styleInfo.icon, color: styleInfo.iconColor, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              notif.title,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: notif.isRead ? FontWeight.w600 : FontWeight.w800,
+                                color: const Color(0xFF0F172A),
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            if (!notif.isRead) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Color(0xFF0052EA),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          notif.message,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: notif.isRead ? const Color(0xFF64748B) : const Color(0xFF334155),
-                            height: 1.35,
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              timeString,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xFF94A3B8),
-                              ),
+                          const SizedBox(width: 8),
+                          Text(
+                            Formatters.timeAgo(notif.createdAt),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF94A3B8),
+                              fontWeight: FontWeight.w500,
                             ),
-                            InkWell(
-                              onTap: () => notificationProvider.deleteNotification(notif.id),
-                              child: const Padding(
-                                padding: EdgeInsets.all(4.0),
-                                child: Icon(Icons.close_rounded, size: 15, color: Color(0xFF94A3B8)),
-                              ),
-                            ),
-                          ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        notif.message,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: notif.isRead ? const Color(0xFF64748B) : const Color(0xFF334155),
+                          height: 1.35,
                         ),
-                      ],
+                      ),
+                    ],
+                  ),
+                ),
+                if (!notif.isRead) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    width: 7.5,
+                    height: 7.5,
+                    margin: const EdgeInsets.only(top: 4),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF0052EA),
+                      shape: BoxShape.circle,
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
           ),
         ),
@@ -464,16 +439,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   // Clear all confirmation dialog
   void _confirmClearAll(BuildContext context, NotificationProvider notificationProvider) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('Clear All Notifications?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-        content: const Text('Are you sure you want to delete all alert messages?'),
+        title: Text(l10n.clearNotificationsTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+        content: Text(l10n.clearNotificationsMsg),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+            child: Text(l10n.cancel, style: const TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -485,7 +461,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Navigator.pop(ctx);
               notificationProvider.clearAllNotifications();
             },
-            child: const Text('Clear All', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(l10n.clearAll, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -548,4 +524,3 @@ class _AlertStyleInfo {
     required this.bgColor,
   });
 }
-

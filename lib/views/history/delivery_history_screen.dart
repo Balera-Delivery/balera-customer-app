@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../models/delivery_model.dart';
@@ -30,6 +30,7 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final deliveryProvider = context.watch<DeliveryProvider>();
+    final l10n = context.l10n;
 
     List<DeliveryModel> getFilteredList() {
       if (_selectedFilter == 'Completed') {
@@ -68,8 +69,10 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
                           const SizedBox(height: 80),
                           EmptyStateView(
                             icon: Icons.inventory_2_outlined,
-                            title: 'No Deliveries Found',
-                            message: 'No delivery records match "$_selectedFilter" category.',
+                            title: l10n.noPastDeliveries,
+                            message: _selectedFilter == 'All'
+                                ? l10n.requestOneNow
+                                : 'No $_selectedFilter deliveries found.',
                           ),
                         ],
                       )
@@ -96,7 +99,13 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
   // ---------------------------------------------------------------------------
   Widget _buildCurvedHeader(BuildContext context, int count) {
     final topPadding = MediaQuery.of(context).padding.top;
-    final filters = ['All', 'Completed', 'In Progress', 'Cancelled'];
+    final l10n = context.l10n;
+    final filterOptions = [
+      {'key': 'All', 'label': l10n.all},
+      {'key': 'Completed', 'label': l10n.completed},
+      {'key': 'In Progress', 'label': l10n.inProgress},
+      {'key': 'Cancelled', 'label': l10n.cancelled},
+    ];
 
     return Container(
       width: double.infinity,
@@ -130,15 +139,15 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Title & Count in Header (clean and simple like the reference image)
+          // Title & Count in Header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'My Deliveries',
-                  style: TextStyle(
+                Text(
+                  l10n.myDeliveries,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 22,
                     color: Colors.white,
@@ -160,10 +169,12 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
 
           const SizedBox(height: 14),
 
-          // Exact 4 Buttons Fitted Perfectly in One Fixed Row (No overflow, no horizontal scroll needed)
+          // Exact 4 Buttons Fitted Perfectly in One Fixed Row
           Row(
-            children: filters.map((filter) {
-              final isSelected = _selectedFilter == filter;
+            children: filterOptions.map((filterItem) {
+              final key = filterItem['key']!;
+              final label = filterItem['label']!;
+              final isSelected = _selectedFilter == key;
               return Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2.5),
@@ -173,7 +184,7 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
                       onTap: () {
                         HapticFeedback.selectionClick();
                         setState(() {
-                          _selectedFilter = filter;
+                          _selectedFilter = key;
                         });
                       },
                       borderRadius: BorderRadius.circular(20),
@@ -215,7 +226,7 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
                             ],
                             Flexible(
                               child: Text(
-                                filter,
+                                label,
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
@@ -407,4 +418,3 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
     );
   }
 }
-

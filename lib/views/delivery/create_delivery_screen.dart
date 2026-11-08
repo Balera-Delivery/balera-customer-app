@@ -8,13 +8,15 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
+import '../../core/widgets/language_selector_sheet.dart';
 import '../../models/food_item_model.dart';
 import '../../models/restaurant_model.dart';
 import '../../providers/delivery_provider.dart';
+import '../../providers/language_provider.dart';
 import '../../providers/restaurant_provider.dart';
 import 'destination_location_screen.dart';
 import 'pickup_location_screen.dart';
-import 'request_submitted_screen.dart';
 import 'request_submitted_dialog.dart';
 
 enum DeliveryCategory { food, other }
@@ -1031,7 +1033,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row with back circular button and 'Request Delivery' title
+          // Row with back circular button, 'Request Delivery' title, and Language Switcher
           Row(
             children: [
               InkWell(
@@ -1064,13 +1066,38 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'Request Delivery',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                  letterSpacing: -0.3,
+              Expanded(
+                child: Text(
+                  context.l10n.createDelivery,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+              InkWell(
+                onTap: () => LanguageSelectorSheet.show(context),
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.language_rounded, size: 16, color: Colors.white),
+                      const SizedBox(width: 4),
+                      Text(
+                        context.watch<LanguageProvider>().currentLanguageShortCode,
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -2895,7 +2922,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
               child: OutlinedButton.icon(
                 onPressed: () => _goToStep(_currentStep - 1),
                 icon: const Icon(Icons.arrow_back_rounded, size: 16),
-                label: const Text('Back', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                label: Text(context.l10n.back, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFF334155),
                   side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
@@ -2943,10 +2970,10 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                         Flexible(
                           child: Text(
                             _currentStep == 0
-                                ? 'Next'
+                                ? context.l10n.continueText
                                 : _currentStep == 1
-                                    ? 'Go to Checkout'
-                                    : 'Submit Delivery',
+                                    ? context.l10n.continueText
+                                    : context.l10n.submitRequest,
                             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: -0.2),
                             overflow: TextOverflow.ellipsis,
                           ),

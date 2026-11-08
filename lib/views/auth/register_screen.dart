@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/balera_logo.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_text_field.dart';
+import '../../core/widgets/language_selector_sheet.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/language_provider.dart';
 import '../main/main_navigation_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -72,6 +75,43 @@ class _RegisterScreenState extends State<RegisterScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          InkWell(
+            onTap: () => LanguageSelectorSheet.show(context),
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              margin: const EdgeInsets.only(right: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.language_rounded, size: 16, color: AppColors.primary),
+                  const SizedBox(width: 5),
+                  Text(
+                    context.watch<LanguageProvider>().currentLanguageShortCode,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -129,20 +169,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       // Card Header
                       Center(
                         child: Column(
-                          children: const [
+                          children: [
                             Text(
-                              'Create Account',
-                              style: TextStyle(
+                              context.l10n.createAccount,
+                              style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
                                 color: AppColors.textPrimary,
                                 letterSpacing: -0.4,
                               ),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
-                              'Fill in your details to get started',
-                              style: TextStyle(
+                              context.l10n.registerSubtitle,
+                              style: const TextStyle(
                                 fontSize: 13,
                                 color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w500,
@@ -156,8 +196,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       // Full Name
                       CustomTextField(
-                        label: 'Full Name',
-                        hint: 'Enter your full name',
+                        label: context.l10n.fullName,
+                        hint: context.l10n.enterFullName,
                         controller: _fullNameController,
                         validator: (val) => Validators.required(val, message: 'Full name is required'),
                       ),
@@ -166,8 +206,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       // Phone Number
                       CustomTextField(
-                        label: 'Phone Number',
-                        hint: 'Enter your phone number (e.g. 0912345678)',
+                        label: context.l10n.phoneNumber,
+                        hint: context.l10n.enterPhoneNumber,
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
                         validator: Validators.phone,
@@ -177,8 +217,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       // Password
                       CustomTextField(
-                        label: 'Password',
-                        hint: 'Enter password (min 6 characters)',
+                        label: context.l10n.password,
+                        hint: context.l10n.enterPassword,
                         controller: _passwordController,
                         isPassword: true,
                         validator: Validators.password,
@@ -188,8 +228,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       // Confirm Password
                       CustomTextField(
-                        label: 'Confirm Password',
-                        hint: 'Re-enter your password',
+                        label: context.l10n.confirmPassword,
+                        hint: context.l10n.confirmPassword,
                         controller: _confirmPasswordController,
                         isPassword: true,
                         validator: (val) => Validators.confirmPassword(val, _passwordController.text),
@@ -199,7 +239,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                       // Create Account Button
                       CustomButton(
-                        text: 'Create Account',
+                        text: context.l10n.createAccount,
                         isLoading: authProvider.status == AuthStatus.loading,
                         onPressed: _handleRegister,
                       ),
@@ -228,9 +268,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text(
-                        'Already have an account? ',
-                        style: TextStyle(
+                      Text(
+                        '${context.l10n.alreadyHaveAccount} ',
+                        style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w500,
@@ -238,9 +278,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       GestureDetector(
                         onTap: () => Navigator.pop(context),
-                        child: const Text(
-                          'Login',
-                          style: TextStyle(
+                        child: Text(
+                          context.l10n.login,
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w800,
                             color: AppColors.primary,

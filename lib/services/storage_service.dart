@@ -70,6 +70,15 @@ class StorageService {
     return prefs.getInt(AppConstants.keyLastNavIndex) ?? 0;
   }
 
+  // Language Preference
+  static Future<bool> saveLanguage(String languageCode) async {
+    return await prefs.setString(AppConstants.keyLanguage, languageCode);
+  }
+
+  static String? getLanguage() {
+    return prefs.getString(AppConstants.keyLanguage);
+  }
+
   // Clear All on Logout
   static Future<void> clearSession() async {
     await removeToken();

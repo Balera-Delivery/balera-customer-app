@@ -7,8 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../providers/delivery_provider.dart';
+import '../../providers/restaurant_provider.dart';
 import '../../services/promotion_service.dart';
-import 'request_submitted_screen.dart';
 import 'request_submitted_dialog.dart';
 
 enum PaymentMethod { telebirr, cbe, awash }

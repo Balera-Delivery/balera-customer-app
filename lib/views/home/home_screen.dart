@@ -4,18 +4,17 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
-import '../../core/utils/formatters.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/utils/partner_product_rotation_util.dart';
-import '../../core/widgets/balera_logo.dart';
-import '../../core/widgets/status_badge.dart';
+import '../../core/widgets/language_selector_sheet.dart';
 import '../../models/delivery_model.dart';
 import '../../models/food_item_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/delivery_provider.dart';
+import '../../providers/language_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/restaurant_provider.dart';
 import '../delivery/create_delivery_screen.dart';
-import '../delivery/delivery_details_screen.dart';
 import '../delivery/delivery_otp_screen.dart';
 import '../delivery/delivery_tracking_screen.dart';
 import '../history/delivery_history_screen.dart';
@@ -78,11 +77,12 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  String _getGreeting() {
+  String _getGreeting(BuildContext context) {
+    final l10n = context.l10n;
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning,';
-    if (hour < 17) return 'Good afternoon,';
-    return 'Good evening,';
+    if (hour < 12) return l10n.goodMorning;
+    if (hour < 17) return l10n.goodAfternoon;
+    return l10n.goodEvening;
   }
 
   void _openTrackOrder(BuildContext context, [DeliveryModel? specificDelivery]) async {
@@ -108,24 +108,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (context.mounted) {
       context.read<DeliveryProvider>().fetchDeliveries();
     }
-  }
-
-  IconData _getItemIcon(String? itemType) {
-    if (itemType == null) return Icons.inventory_2_rounded;
-    final lower = itemType.toLowerCase();
-    if (lower.contains('food') || lower.contains('restaurant') || lower.contains('dish')) {
-      return Icons.restaurant_rounded;
-    }
-    if (lower.contains('document') || lower.contains('file')) {
-      return Icons.description_rounded;
-    }
-    if (lower.contains('electronic') || lower.contains('phone')) {
-      return Icons.devices_rounded;
-    }
-    if (lower.contains('cloth') || lower.contains('wear')) {
-      return Icons.shopping_bag_rounded;
-    }
-    return Icons.inventory_2_rounded;
   }
 
   void _openCategory(BuildContext context, {DeliveryCategory? category, String? itemType}) {
@@ -208,7 +190,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              promo.code.isNotEmpty ? promo.code : 'SPECIAL PROMO',
+                              promo.code.isNotEmpty ? promo.code : context.l10n.specialPromo,
                               style: const TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800,
@@ -219,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            discountLabel,
+                            discountLabel.isNotEmpty ? discountLabel : context.l10n.saveOnOrders,
                             style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.9), fontWeight: FontWeight.w700),
                           ),
                         ],
@@ -228,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Text(
                         promo.description.isNotEmpty
                             ? promo.description
-                            : (promo.title.isNotEmpty ? promo.title : 'Apply promo code at checkout for special discount!'),
+                            : (promo.title.isNotEmpty ? promo.title : context.l10n.promoSubtitle),
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -270,31 +252,6 @@ class _HomeScreenState extends State<HomeScreen> {
             activeDelivery.status == 'ARRIVED' ||
             activeDelivery.status == AppConstants.statusPickedUp ||
             activeDelivery.status == AppConstants.statusOnTheWay);
-
-    // Current / Ongoing deliveries
-    final List<DeliveryModel> currentDeliveries = deliveryProvider.deliveries
-        .where((d) => AppConstants.isOngoing(d.status))
-        .toList();
-
-    // Recent / Past completed deliveries
-    final List<DeliveryModel> recentDeliveries = deliveryProvider.deliveries
-        .where((d) => !AppConstants.isOngoing(d.status))
-        .take(5)
-        .toList();
-
-    // Delivered deliveries this week only (for analytics counting)
-    final now = DateTime.now();
-    final startOfWeek = DateTime(now.year, now.month, now.day)
-        .subtract(Duration(days: now.weekday - 1));
-
-    final int deliveredThisWeekCount = deliveryProvider.deliveries.where((d) {
-      final isDelivered = d.status.toUpperCase() == 'DELIVERED' || d.status.toUpperCase() == 'COMPLETED';
-      if (!isDelivered) return false;
-      if (d.createdAt != null) {
-        return d.createdAt!.isAfter(startOfWeek) || d.createdAt!.isAtSameMomentAs(startOfWeek);
-      }
-      return true;
-    }).length;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -581,7 +538,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _getGreeting(),
+                          _getGreeting(context),
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w400,
@@ -602,7 +559,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
 
-                // Header actions: Cart shortcut (if items exist) + Notification Bell Button
+                // Header actions: Cart shortcut (if items exist) + Language Selector + Notification Bell Button
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -657,6 +614,45 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                       },
                     ),
+
+                    // Compact Language Switcher Icon Button next to Notification
+                    InkWell(
+                      onTap: () => LanguageSelectorSheet.show(context),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        height: 32,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.28),
+                            width: 1.0,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.language_rounded,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              context.watch<LanguageProvider>().currentLanguageShortCode,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
 
                     // Translucent Circular Notification Bell Button
                     InkWell(
@@ -723,8 +719,6 @@ class _HomeScreenState extends State<HomeScreen> {
     DeliveryModel? delivery,
     bool hasActive,
   ) {
-    final statusColor = hasActive ? const Color(0xFF00E5FF) : Colors.white;
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -2025,469 +2019,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // "Active Deliveries" (Horizontal Cards matching reference layout)
-  // ---------------------------------------------------------------------------
-  Widget _buildActiveDeliveriesSection({
-    required BuildContext context,
-    required List<DeliveryModel> deliveries,
-    required bool hasDeliveries,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Active Deliveries',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
-                letterSpacing: -0.4,
-              ),
-            ),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const DeliveryHistoryScreen()),
-                );
-              },
-              child: const Row(
-                children: [
-                  Text(
-                    'View all',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  SizedBox(width: 3),
-                  Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.primary),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-
-        if (deliveries.isNotEmpty)
-          SizedBox(
-            height: 134,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              itemCount: deliveries.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                final item = deliveries[index];
-                return _buildDeliveryHorizontalCard(context, item);
-              },
-            ),
-          )
-        else
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(Icons.inventory_2_outlined, color: AppColors.primary, size: 22),
-                ),
-                const SizedBox(width: 14),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'No Active Deliveries',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Tap a service above to send or request a delivery.',
-                        style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildDeliveryHorizontalCard(BuildContext context, DeliveryModel item) {
-    final tracking = (item.trackingCode != null && item.trackingCode!.trim().isNotEmpty)
-        ? (item.trackingCode!.startsWith('#') ? item.trackingCode!.substring(1) : item.trackingCode!)
-        : (item.id.length >= 8 ? item.id.substring(0, 8) : item.id);
-    final pickup = item.pickupLocation.trim().isNotEmpty ? item.pickupLocation.trim() : 'Pickup';
-    final destination = item.destination.trim().isNotEmpty ? item.destination.trim() : 'Destination';
-    final itemType = item.itemType.trim().isNotEmpty ? item.itemType.trim() : 'Package';
-
-    return InkWell(
-      onTap: () async {
-        if (AppConstants.isOngoing(item.status)) {
-          _openTrackOrder(context, item);
-        } else {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => DeliveryDetailsScreen(delivery: item)),
-          );
-          if (context.mounted) {
-            context.read<DeliveryProvider>().fetchDeliveries();
-          }
-        }
-      },
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        width: 280,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF030D26).withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            // Top Row: Pin / Route icons + Status Badge
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 22,
-                      height: 22,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFEFF6FF),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Icon(Icons.circle, size: 8, color: AppColors.primary),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward_rounded, size: 12, color: Color(0xFF94A3B8)),
-                    const SizedBox(width: 4),
-                    Container(
-                      width: 22,
-                      height: 22,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFDCFCE7),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Icon(Icons.location_on_rounded, size: 12, color: Color(0xFF16A34A)),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: StatusBadge(
-                    status: item.status,
-                    fontSize: 10.5,
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  ),
-                ),
-              ],
-            ),
-
-            // Route Name: Pickup -> Destination
-            Text(
-              '$pickup → $destination',
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
-                letterSpacing: -0.2,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-
-            // Order Tracking Label + Item Type Pill
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    'Order #$tracking',
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF64748B),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  constraints: const BoxConstraints(maxWidth: 120),
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFCBD5E1), width: 1.0),
-                  ),
-                  child: Text(
-                    itemType.toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF334155),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // "This Week" Bento Section (Parcels Sent + Mini Chart, On-time Rate)
-  // ---------------------------------------------------------------------------
-  Widget _buildThisWeekStats(int parcelsSent) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'This Week',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF0F172A),
-            letterSpacing: -0.4,
-          ),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            // Card 1: Parcels Sent + Mini Bar Chart
-            Expanded(
-              flex: 3,
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF030D26).withValues(alpha: 0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
-                            borderRadius: BorderRadius.circular(7),
-                          ),
-                          child: const Icon(Icons.check_circle_rounded, size: 14, color: Color(0xFF16A34A)),
-                        ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'Delivered',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF475569),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '$parcelsSent',
-                          style: const TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF0F172A),
-                            height: 1,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.trending_up_rounded, size: 12, color: Color(0xFF16A34A)),
-                              SizedBox(width: 2),
-                              Text(
-                                '+18%',
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF16A34A),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Mini Bar Chart Visualization
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        _buildMiniBar(0.4),
-                        _buildMiniBar(0.7),
-                        _buildMiniBar(0.55),
-                        _buildMiniBar(0.9, isHighlight: true),
-                        _buildMiniBar(0.6),
-                        _buildMiniBar(0.3),
-                        _buildMiniBar(0.5),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(width: 12),
-
-            // Card 2: On-time Delivery Rate
-            Expanded(
-              flex: 2,
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF030D26).withValues(alpha: 0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
-                            borderRadius: BorderRadius.circular(7),
-                          ),
-                          child: const Icon(Icons.bolt_rounded, size: 14, color: Color(0xFFD97706)),
-                        ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'Rating',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF475569),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      '98%',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF0F172A),
-                        height: 1,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'On-time dispatch with verified OTP delivery',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF64748B),
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMiniBar(double fraction, {bool isHighlight = false}) {
-    return Container(
-      width: 10,
-      height: 32 * fraction,
-      decoration: BoxDecoration(
-        color: isHighlight ? AppColors.primary : const Color(0xFFE2E8F0),
-        borderRadius: BorderRadius.circular(4),
-      ),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // Rider Arrived 6-digit OTP Box
-  // ---------------------------------------------------------------------------
   Widget _buildRiderArrivedOtpBox(BuildContext context, DeliveryModel activeDelivery) {
     return Container(
       width: double.infinity,
@@ -2509,16 +2040,16 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
+            children: [
               Expanded(
                 child: Row(
                   children: [
-                    Icon(Icons.directions_bike_rounded, color: AppColors.success, size: 20),
-                    SizedBox(width: 8),
+                    const Icon(Icons.directions_bike_rounded, color: AppColors.success, size: 20),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Rider Has Arrived!',
-                        style: TextStyle(
+                        context.l10n.riderHasArrived,
+                        style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
                           color: Color(0xFF15803D),
@@ -2530,7 +2061,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              Text(
+              const Text(
                 'Active',
                 style: TextStyle(
                   color: Color(0xFF15803D),
@@ -2541,9 +2072,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Give this 6-digit OTP code to the rider to confirm handover:',
-            style: TextStyle(fontSize: 12, color: Color(0xFF166534), height: 1.3),
+          Text(
+            context.l10n.riderArrivedSub,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF166534), height: 1.3),
           ),
           const SizedBox(height: 12),
           Container(
@@ -2594,216 +2125,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // Recent Deliveries List
-  // ---------------------------------------------------------------------------
-  Widget _buildRecentDeliveriesSection(BuildContext context, List<DeliveryModel> recentDeliveries) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Recent Deliveries',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
-                letterSpacing: -0.4,
-              ),
-            ),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const DeliveryHistoryScreen()),
-                );
-              },
-              child: const Row(
-                children: [
-                  Text(
-                    'View all',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  SizedBox(width: 2),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 12, color: AppColors.primary),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-
-        if (recentDeliveries.isNotEmpty)
-          Column(
-            children: recentDeliveries.map((item) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10.0),
-                child: InkWell(
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => DeliveryDetailsScreen(delivery: item)),
-                    );
-                    if (context.mounted) {
-                      context.read<DeliveryProvider>().fetchDeliveries();
-                    }
-                  },
-                  borderRadius: BorderRadius.circular(18),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFE2E8F0), width: 1.0),
-                          ),
-                          child: Icon(_getItemIcon(item.itemType), size: 18, color: AppColors.primary),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                (item.trackingCode != null && item.trackingCode!.trim().isNotEmpty)
-                                    ? (item.trackingCode!.startsWith('#') ? item.trackingCode! : '#${item.trackingCode}')
-                                    : (item.id.length >= 8 ? '#${item.id.substring(0, 8)}' : '#${item.id}'),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13.5,
-                                  color: Color(0xFF0F172A),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                '${item.pickupLocation} → ${item.destination}',
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF475569),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: StatusBadge(
-                            status: item.status,
-                            fontSize: 11,
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          )
-        else
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-            ),
-            child: const Text(
-              'No past deliveries yet.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-            ),
-          ),
-      ],
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // Drawer
-  // ---------------------------------------------------------------------------
-  Widget _buildDrawer(BuildContext context, AuthProvider authProvider) {
-    return Drawer(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          UserAccountsDrawerHeader(
-            decoration: const BoxDecoration(
-              gradient: AppColors.logoDarkGradient,
-            ),
-            accountName: Text(
-              authProvider.currentUser?.fullName ?? 'Customer',
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            accountEmail: Text(
-              authProvider.currentUser?.phoneNumber ?? authProvider.currentUser?.email ?? '',
-            ),
-            currentAccountPicture: Container(
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-              ),
-              child: const ClipOval(
-                child: BaleraLogo(size: 50, showShadow: false),
-              ),
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.local_shipping_outlined, color: AppColors.primary),
-            title: const Text('Request a Delivery'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateDeliveryScreen()));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.track_changes_rounded, color: AppColors.primary),
-            title: const Text('Track Order'),
-            onTap: () {
-              Navigator.pop(context);
-              _openTrackOrder(context);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.history_rounded, color: AppColors.primary),
-            title: const Text('My Deliveries'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const DeliveryHistoryScreen()));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.notifications_outlined, color: AppColors.primary),
-            title: const Text('Notifications'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
-            },
           ),
         ],
       ),
