@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../providers/delivery_provider.dart';
 import 'checkout_screen.dart';
@@ -38,37 +39,37 @@ class ConfirmationScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Confirm Delivery',
-                style: TextStyle(
+              Text(
+                '${context.l10n.confirm} ${context.l10n.deliveries}',
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Review your route and delivery details',
-                style: TextStyle(
+              Text(
+                context.l10n.chooseServiceSub,
+                style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 20),
 
-              _buildFieldBlock('Pickup Location', pickup),
+              _buildFieldBlock(context.l10n.pickupLocation, pickup),
               const SizedBox(height: 16),
-              _buildFieldBlock('Destination Location', destination),
+              _buildFieldBlock(context.l10n.destinationLocation, destination),
               const SizedBox(height: 16),
-              _buildFieldBlock('Item to Deliver', item),
+              _buildFieldBlock(context.l10n.itemDescription, item),
               const SizedBox(height: 16),
-              _buildFieldBlock('Special Instructions', instructions),
+              _buildFieldBlock(context.l10n.specialInstructions, instructions),
 
               const SizedBox(height: 32),
 
               // Go to Checkout Button
               CustomButton(
-                text: 'Go to Checkout',
+                text: context.l10n.continueText,
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -84,9 +85,9 @@ class ConfirmationScreen extends StatelessWidget {
               Center(
                 child: TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text(
-                    'Edit Details',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.back,
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppColors.primary,

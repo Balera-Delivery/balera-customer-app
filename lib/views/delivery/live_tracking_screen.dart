@@ -316,9 +316,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 try {
                   await launchUrl(uri, mode: LaunchMode.externalApplication);
                 } catch (_) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Could not open phone dialer for $cleanPhone')),
-                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Could not open phone dialer for $cleanPhone')),
+                    );
+                  }
                 }
               },
             ),

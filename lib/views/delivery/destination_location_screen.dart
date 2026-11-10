@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/real_google_map_view.dart';
 import '../../providers/delivery_provider.dart';
@@ -44,6 +45,8 @@ class _DestinationLocationScreenState extends State<DestinationLocationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.white,
@@ -62,18 +65,18 @@ class _DestinationLocationScreenState extends State<DestinationLocationScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Destination',
-                    style: TextStyle(
+                  Text(
+                    l10n.destinationLocation,
+                    style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Search and select destination',
-                    style: TextStyle(
+                  Text(
+                    l10n.t('selectDestinationLocation'),
+                    style: const TextStyle(
                       fontSize: 14,
                       color: AppColors.textSecondary,
                     ),
@@ -87,7 +90,7 @@ class _DestinationLocationScreenState extends State<DestinationLocationScreen> {
                       });
                     },
                     decoration: InputDecoration(
-                      hintText: 'Search location',
+                      hintText: l10n.t('searchLocation'),
                       prefixIcon: const Icon(Icons.search, color: AppColors.textMuted),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       filled: true,
@@ -101,14 +104,14 @@ class _DestinationLocationScreenState extends State<DestinationLocationScreen> {
                   const SizedBox(height: 12),
                   InkWell(
                     onTap: _useCurrentLocation,
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.my_location, color: AppColors.primary, size: 16),
-                        SizedBox(width: 6),
+                        const Icon(Icons.my_location, color: AppColors.primary, size: 16),
+                        const SizedBox(width: 6),
                         Text(
-                          'Use current location',
-                          style: TextStyle(
+                          l10n.t('useCurrentGps'),
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: AppColors.primary,
@@ -155,7 +158,7 @@ class _DestinationLocationScreenState extends State<DestinationLocationScreen> {
                       border: Border.all(color: const Color(0xFFE2E8F0)),
                     ),
                     child: Text(
-                      _selectedAddress.isNotEmpty ? _selectedAddress : 'Type your destination address above or tap on map',
+                      _selectedAddress.isNotEmpty ? _selectedAddress : l10n.t('selectDestinationLocation'),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: _selectedAddress.isNotEmpty ? FontWeight.w600 : FontWeight.w400,
@@ -165,12 +168,12 @@ class _DestinationLocationScreenState extends State<DestinationLocationScreen> {
                   ),
                   const SizedBox(height: 16),
                   CustomButton(
-                    text: 'Confirm Destination',
+                    text: l10n.confirm,
                     onPressed: () {
                       if (_selectedAddress.trim().isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Please enter or search for a destination location.'),
+                          SnackBar(
+                            content: Text(l10n.t('destinationRequired')),
                             backgroundColor: AppColors.error,
                           ),
                         );

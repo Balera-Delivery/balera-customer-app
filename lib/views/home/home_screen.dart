@@ -129,10 +129,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final promo = _activePromotion!;
     final discountLabel = promo.promotionType == 'FREE_DELIVERY'
-        ? 'FREE DELIVERY'
+        ? context.tr('freeDelivery')
         : promo.discountType == 'PERCENTAGE'
-            ? '${promo.discountValue.toStringAsFixed(0)}% OFF'
-            : '${promo.discountValue.toStringAsFixed(0)} BIRR OFF';
+            ? '${promo.discountValue.toStringAsFixed(0)}${context.tr('percentOff')}'
+            : '${promo.discountValue.toStringAsFixed(0)} ${context.tr('birrOff')}';
 
     return Container(
       width: double.infinity,
@@ -398,8 +398,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       children: [
                                         Text(
                                           restProv.distinctPartnerCount > 1
-                                              ? '$count dishes (${restProv.distinctPartnerCount} partners)'
-                                              : '$count ${count == 1 ? "dish" : "dishes"} selected',
+                                              ? '$count ${context.tr('dishes')} (${restProv.distinctPartnerCount} ${context.tr('partners')})'
+                                              : '$count ${count == 1 ? context.tr('dish') : context.tr('dishes')} ${context.tr('dishesSelected')}',
                                           style: const TextStyle(
                                             fontSize: 13.5,
                                             fontWeight: FontWeight.w800,
@@ -409,7 +409,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         Text(
-                                          '${(totalPrice + 100.0).toStringAsFixed(0)} Birr total (incl. delivery)',
+                                          '${(totalPrice + 100.0).toStringAsFixed(0)} Birr ${context.tr('totalInclDelivery')}',
                                           style: TextStyle(
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w600,
@@ -420,17 +420,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ),
                                   Row(
-                                    children: const [
+                                    children: [
                                       Text(
-                                        'Checkout',
-                                        style: TextStyle(
+                                        context.tr('checkout'),
+                                        style: const TextStyle(
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w800,
                                           color: Colors.white,
                                         ),
                                       ),
-                                      SizedBox(width: 4),
-                                      Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
+                                      const SizedBox(width: 4),
+                                      const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
                                     ],
                                   ),
                                 ],
@@ -773,8 +773,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Text(
                           hasActive
-                              ? 'Live Order ${delivery?.trackingCode != null ? "#${delivery!.trackingCode}" : "Active"}'
-                              : 'Express Courier',
+                              ? '${context.tr('liveOrder')} ${delivery?.trackingCode != null ? "#${delivery!.trackingCode}" : context.tr('active')}'
+                              : context.tr('expressCourier'),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -793,8 +793,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(width: 4),
                         Text(
                           hasActive
-                              ? AppConstants.formatStatus(delivery?.status ?? 'ONGOING')
-                              : 'Active 24/7',
+                              ? context.l10n.formatDeliveryStatus(delivery?.status)
+                              : context.tr('active247'),
                           style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -849,7 +849,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         const Icon(Icons.my_location_rounded, size: 11, color: Color(0xFF00E5FF)),
                         const SizedBox(width: 3),
                         Text(
-                          'Tap to track',
+                          context.tr('tapToTrack'),
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
@@ -880,7 +880,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Text(
                             hasActive && delivery?.pickupLocation.isNotEmpty == true
                                 ? delivery!.pickupLocation
-                                : 'Instant Pickup',
+                                : context.tr('instantPickup'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -902,7 +902,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Text(
                             hasActive && delivery?.destination.isNotEmpty == true
                                 ? delivery!.destination
-                                : 'Doorstep Dropoff',
+                                : context.tr('doorstepDropoff'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -1126,8 +1126,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               decoration: InputDecoration(
                 hintText: _selectedCategoryFilter == 'All'
-                    ? 'Search food or restaurant...'
-                    : 'Search $_selectedCategoryFilter...',
+                    ? context.tr('searchFoodHint')
+                    : '${context.tr('searchCategoryHint')} $_selectedCategoryFilter...',
                 hintStyle: const TextStyle(
                   color: Color(0xFF94A3B8),
                   fontSize: 13,
@@ -1231,9 +1231,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Filter Menu by Category',
-                        style: TextStyle(
+                      Text(
+                        context.tr('filterMenuByCategory'),
+                        style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: Color(0xFF0F172A),
@@ -1249,7 +1249,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               _selectedCategoryFilter = 'All';
                             });
                           },
-                          child: const Text('Reset'),
+                          child: Text(context.tr('reset')),
                         ),
                     ],
                   ),
@@ -1299,7 +1299,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final tracking = (delivery.trackingCode != null && delivery.trackingCode!.trim().isNotEmpty)
         ? (delivery.trackingCode!.startsWith('#') ? delivery.trackingCode! : '#${delivery.trackingCode}')
         : (delivery.id.length >= 8 ? '#${delivery.id.substring(0, 8)}' : '#${delivery.id}');
-    final statusText = AppConstants.formatStatus(delivery.status);
+    final statusText = context.l10n.formatDeliveryStatus(delivery.status);
 
     return InkWell(
       onTap: () => _openTrackOrder(context, delivery),
@@ -1395,9 +1395,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: const Color(0xFF1D64EC),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Text(
-                'Track ›',
-                style: TextStyle(
+              child: Text(
+                '${context.tr('trackOrder')} ›',
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
                   fontSize: 12,
@@ -1416,7 +1416,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildServicesSection(BuildContext context) {
     final services = [
       {
-        'title': 'Food',
+        'title': context.tr('food'),
         'icon': Icons.room_service_outlined,
         'color': const Color(0xFFFEF3C7),
         'iconColor': const Color(0xFFD97706),
@@ -1424,7 +1424,7 @@ class _HomeScreenState extends State<HomeScreen> {
         'itemType': 'Food & Restaurant',
       },
       {
-        'title': 'Parcel',
+        'title': context.tr('parcel'),
         'icon': Icons.all_inbox_rounded,
         'color': const Color(0xFFDBEAFE),
         'iconColor': const Color(0xFF2563EB),
@@ -1432,7 +1432,7 @@ class _HomeScreenState extends State<HomeScreen> {
         'itemType': 'Parcel / Box',
       },
       {
-        'title': 'Ecommerce',
+        'title': context.tr('ecommerce'),
         'icon': Icons.shopping_bag_outlined,
         'color': const Color(0xFFFCE7F3),
         'iconColor': const Color(0xFFDB2777),
@@ -1440,7 +1440,7 @@ class _HomeScreenState extends State<HomeScreen> {
         'itemType': 'Online Orders',
       },
       {
-        'title': 'Document',
+        'title': context.tr('document'),
         'icon': Icons.description_outlined,
         'color': const Color(0xFFDCFCE7),
         'iconColor': const Color(0xFF16A34A),
@@ -1448,7 +1448,7 @@ class _HomeScreenState extends State<HomeScreen> {
         'itemType': 'Documents & Letters',
       },
       {
-        'title': 'Electronics',
+        'title': context.tr('electronics'),
         'icon': Icons.headphones_outlined,
         'color': const Color(0xFFEDE9FE),
         'iconColor': const Color(0xFF7C3AED),
@@ -1456,7 +1456,7 @@ class _HomeScreenState extends State<HomeScreen> {
         'itemType': 'Electronics & Gadgets',
       },
       {
-        'title': 'Anything',
+        'title': context.tr('anything'),
         'icon': Icons.auto_awesome_rounded,
         'color': const Color(0xFFFFE4D6),
         'iconColor': const Color(0xFFEA580C),
@@ -1468,9 +1468,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Services',
-          style: TextStyle(
+        Text(
+          context.tr('services'),
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
             color: Color(0xFF0F172A),
@@ -1536,17 +1536,20 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF1E293B),
-              letterSpacing: -0.2,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1E293B),
+                letterSpacing: -0.2,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
           ),
         ],
       ),
@@ -1598,10 +1601,10 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Text(
                   _searchQuery.isNotEmpty
-                      ? 'Search results (${foods.length})'
+                      ? '${context.tr('searchResults')} (${foods.length})'
                       : (_selectedCategoryFilter != 'All'
                           ? '$_selectedCategoryFilter (${foods.length})'
-                          : 'Popular food'),
+                          : context.tr('popularFood')),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -1620,9 +1623,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           _selectedCategoryFilter = 'All';
                         });
                       },
-                      child: const Text(
-                        'Clear filters',
-                        style: TextStyle(
+                      child: Text(
+                        context.tr('clearFilters'),
+                        style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFF0D5BFF),
@@ -1634,18 +1637,18 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             InkWell(
               onTap: () => _openCategory(context, category: DeliveryCategory.food, itemType: 'Food & Groceries'),
-              child: const Row(
+              child: Row(
                 children: [
                   Text(
-                    'View all',
-                    style: TextStyle(
+                    context.l10n.viewAll,
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: Color(0xFF0D5BFF),
                     ),
                   ),
-                  SizedBox(width: 3),
-                  Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF0D5BFF)),
+                  const SizedBox(width: 3),
+                  const Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF0D5BFF)),
                 ],
               ),
             ),
@@ -1683,8 +1686,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 8),
                   Text(
                     _searchQuery.isNotEmpty
-                        ? 'No dishes matching "$_searchQuery"'
-                        : 'No dishes available in $_selectedCategoryFilter right now.',
+                        ? '${context.tr('noDishesMatching')} "$_searchQuery"'
+                        : context.tr('noDishesAvailable'),
                     style: const TextStyle(
                       color: Color(0xFF64748B),
                       fontSize: 13,
@@ -2061,9 +2064,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              const Text(
-                'Active',
-                style: TextStyle(
+              Text(
+                context.tr('active'),
+                style: const TextStyle(
                   color: Color(0xFF15803D),
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
@@ -2121,7 +2124,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     );
                   },
-                  child: const Text('View & Complete', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                  child: Text(context.tr('viewAndComplete'), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
               ],
             ),

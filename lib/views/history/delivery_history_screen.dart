@@ -391,12 +391,16 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        AppConstants.formatStatus(item.status),
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: badgeColor,
+                      Flexible(
+                        child: Text(
+                          context.l10n.formatDeliveryStatus(item.status),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: badgeColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

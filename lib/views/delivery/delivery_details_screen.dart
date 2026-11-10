@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../models/delivery_model.dart';
 import '../../providers/auth_provider.dart';
@@ -48,20 +49,20 @@ class DeliveryDetailsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildDetailSection('Customer', customerName),
+              _buildDetailSection(context.l10n.t('customer'), customerName),
               const SizedBox(height: 16),
-              _buildDetailSection('Phone', customerPhone),
+              _buildDetailSection(context.l10n.t('phone'), customerPhone),
               const Divider(height: 28, color: Color(0xFFF1F5F9)),
-              _buildDetailSection('Pickup', delivery.pickupLocation),
+              _buildDetailSection(context.l10n.t('pickup'), delivery.pickupLocation),
               const SizedBox(height: 16),
-              _buildDetailSection('Destination', delivery.destination),
+              _buildDetailSection(context.l10n.t('destination'), delivery.destination),
               const Divider(height: 28, color: Color(0xFFF1F5F9)),
-              _buildDetailSection('Item', delivery.itemType),
+              _buildDetailSection(context.l10n.t('item'), delivery.itemType),
               const SizedBox(height: 16),
-              _buildDetailSection('Instructions', delivery.instructions ?? 'Handle carefully. Call before delivery.'),
+              _buildDetailSection(context.l10n.t('instructions'), delivery.instructions ?? 'Handle carefully. Call before delivery.'),
               if (delivery.cancellationReason != null) ...[
                 const SizedBox(height: 16),
-                _buildDetailSection('Cancellation Reason', delivery.cancellationReason!),
+                _buildDetailSection(context.l10n.t('cancellationReason'), delivery.cancellationReason!),
               ],
               const Divider(height: 28, color: Color(0xFFF1F5F9)),
 
@@ -82,12 +83,12 @@ class DeliveryDetailsScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
-                            children: const [
-                              Icon(Icons.payment_rounded, size: 16, color: AppColors.primary),
-                              SizedBox(width: 6),
+                            children: [
+                              const Icon(Icons.payment_rounded, size: 16, color: AppColors.primary),
+                              const SizedBox(width: 6),
                               Text(
-                                'Payment & Receipt',
-                                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textPrimary),
+                                context.l10n.t('paymentAndReceipt'),
+                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textPrimary),
                               ),
                             ],
                           ),
@@ -116,7 +117,7 @@ class DeliveryDetailsScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Method:', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          Text(context.l10n.t('paymentMethodLabel'), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                           Text(
                             delivery.paymentMethod ?? 'Direct Transfer',
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
@@ -136,7 +137,7 @@ class DeliveryDetailsScreen extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     AppBar(
-                                      title: const Text('Payment Receipt', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                                      title: Text(context.l10n.t('paymentAndReceipt'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                                       automaticallyImplyLeading: false,
                                       actions: [
                                         IconButton(
@@ -169,16 +170,16 @@ class DeliveryDetailsScreen extends StatelessWidget {
                               border: Border.all(color: const Color(0xFFCBD5E1)),
                             ),
                             child: Row(
-                              children: const [
-                                Icon(Icons.receipt_long_rounded, size: 16, color: AppColors.primary),
-                                SizedBox(width: 8),
+                              children: [
+                                const Icon(Icons.receipt_long_rounded, size: 16, color: AppColors.primary),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'View Uploaded Transfer Slip',
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary),
+                                    context.l10n.t('viewUploadedSlip'),
+                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary),
                                   ),
                                 ),
-                                Icon(Icons.open_in_new_rounded, size: 14, color: AppColors.primary),
+                                const Icon(Icons.open_in_new_rounded, size: 14, color: AppColors.primary),
                               ],
                             ),
                           ),
@@ -205,12 +206,12 @@ class DeliveryDetailsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
-                          Icon(Icons.hourglass_top_rounded, color: Color(0xFFD97706), size: 18),
-                          SizedBox(width: 8),
+                        children: [
+                          const Icon(Icons.hourglass_top_rounded, color: Color(0xFFD97706), size: 18),
+                          const SizedBox(width: 8),
                           Text(
-                            'Waiting for Rider Assignment',
-                            style: TextStyle(
+                            context.l10n.t('waitingForRiderAssignment'),
+                            style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
                               color: Color(0xFF92400E),
@@ -219,9 +220,9 @@ class DeliveryDetailsScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'Your delivery is submitted and awaiting admin dispatch. Once a rider is assigned, live tracking and rider contact will become available.',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.t('waitingRiderDesc'),
+                        style: const TextStyle(
                           fontSize: 12,
                           color: Color(0xFF78350F),
                           height: 1.4,
@@ -238,7 +239,7 @@ class DeliveryDetailsScreen extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
                           icon: const Icon(Icons.track_changes_rounded, size: 16),
-                          label: const Text('Track Order Status'),
+                          label: Text(context.l10n.t('trackOrderStatus')),
                           onPressed: () {
                             Navigator.push(
                               context,
@@ -266,9 +267,9 @@ class DeliveryDetailsScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Assigned Rider',
-                          style: TextStyle(
+                        Text(
+                          context.l10n.t('assignedRider'),
+                          style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textMuted,
                             fontWeight: FontWeight.w500,
@@ -297,16 +298,18 @@ class DeliveryDetailsScreen extends StatelessWidget {
                       ),
                       child: IconButton(
                         icon: const Icon(Icons.phone_outlined, color: AppColors.primary, size: 20),
-                        tooltip: 'Call rider',
+                        tooltip: context.l10n.t('callRider'),
                         onPressed: () async {
                           final cleanPhone = delivery.rider!.phoneNumber.replaceAll(RegExp(r'\s+'), '');
                           final uri = Uri.parse('tel:$cleanPhone');
                           try {
                             await launchUrl(uri, mode: LaunchMode.externalApplication);
                           } catch (_) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Could not open phone dialer for $cleanPhone')),
-                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Could not open phone dialer for $cleanPhone')),
+                              );
+                            }
                           }
                         },
                       ),
@@ -329,7 +332,7 @@ class DeliveryDetailsScreen extends StatelessWidget {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         icon: const Icon(Icons.track_changes_rounded, size: 18),
-                        label: const Text('Track Order Status'),
+                        label: Text(context.l10n.t('trackOrderStatus')),
                         onPressed: () {
                           Navigator.push(
                             context,
@@ -353,7 +356,7 @@ class DeliveryDetailsScreen extends StatelessWidget {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         icon: const Icon(Icons.pin_outlined, size: 18),
-                        label: const Text('View OTP'),
+                        label: Text(context.l10n.viewOtp),
                         onPressed: () {
                           Navigator.push(
                             context,
@@ -385,7 +388,7 @@ class DeliveryDetailsScreen extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                     icon: const Icon(Icons.cancel_outlined, size: 18),
-                    label: const Text('Cancel Delivery Request', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text(context.l10n.t('cancelDeliveryRequest'), style: const TextStyle(fontWeight: FontWeight.bold)),
                     onPressed: () => _confirmCancel(context),
                   ),
                 ),
@@ -401,12 +404,12 @@ class DeliveryDetailsScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel Delivery?'),
-        content: const Text('Are you sure you want to cancel this delivery request?'),
+        title: Text(context.l10n.t('cancelConfirmTitle')),
+        content: Text(context.l10n.t('cancelConfirmMsg')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('No, Keep It'),
+            child: Text(context.l10n.t('keepDelivery')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
@@ -419,23 +422,23 @@ class DeliveryDetailsScreen extends StatelessWidget {
               if (context.mounted) {
                 if (success) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Delivery request cancelled.'),
+                    SnackBar(
+                      content: Text(context.l10n.t('deliveryCancelled')),
                       backgroundColor: AppColors.success,
                     ),
                   );
                   Navigator.pop(context);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Failed to cancel delivery.'),
+                    SnackBar(
+                      content: Text(context.l10n.t('cancelFailed')),
                       backgroundColor: AppColors.error,
                     ),
                   );
                 }
               }
             },
-            child: const Text('Yes, Cancel', style: TextStyle(color: Colors.white)),
+            child: Text(context.l10n.t('yesCancel'), style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),

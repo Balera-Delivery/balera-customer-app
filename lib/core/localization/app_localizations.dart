@@ -21,8 +21,11 @@ class AppLocalizations {
   ];
 
   static final Map<String, Map<String, String>> _localizedValues = {
+    // =========================================================================
+    // ENGLISH
+    // =========================================================================
     'en': {
-      // General / App
+      // General / Brand
       'appName': 'Balerra Delivery',
       'tagline': 'Fast, Reliable & Secure Deliveries',
       'selectLanguage': 'Select Language',
@@ -31,6 +34,8 @@ class AppLocalizations {
       'english': 'English',
       'afaanOromo': 'Afaan Oromoo',
       'amharic': 'አማርኛ',
+      'sloganEn': 'From Bale, Delivered Smart.',
+      'sloganOm': 'Baale Irraa, Sirnaan Geessina.',
 
       // Navigation Tabs
       'home': 'Home',
@@ -70,13 +75,33 @@ class AppLocalizations {
       'logoutConfirmTitle': 'Log Out of Balerra?',
       'logoutConfirmMessage': 'Are you sure you want to log out of your account?',
       'verifiedCustomer': 'Verified Customer',
+      'resetPassword': 'Reset Password',
+      'requestSent': 'Request Sent',
+      'backToSignIn': 'Back to Sign In',
+      'forgotYourPassword': 'Forgot Your Password?',
+      'forgotPasswordPrompt': 'Enter your phone number and we will help you recover access to your account.',
 
-      // Home Services & Promo
-      'specialPromo': 'SPECIAL PROMO',
-      'saveOnOrders': 'Save on Orders',
-      'promoSubtitle': 'Apply promo codes at checkout for instant discounts & free delivery!',
+      // Splash / Onboarding
+      'splashTitle1': 'Fast & Smart Delivery',
+      'splashDesc1': 'Send and receive packages anywhere across Bale quickly, reliably, and with complete peace of mind.',
+      'splashTitle2': 'Real-Time Tracking',
+      'splashDesc2': 'Track your assigned rider live on the map from pickup to your doorstep with guaranteed prompt arrival.',
+      'splashTitle3': 'Secure OTP Handover',
+      'splashDesc3': 'Direct rider communication and instant OTP verification for a 100% safe, verified doorstep delivery.',
+      'skip': 'Skip',
+      'getStarted': 'Get Started',
+      'next': 'Next',
+
+      // Home Services & Hero
+      'services': 'Services',
       'ourServices': 'Our Services',
       'servicesSubtitle': 'Fast pickup & on-demand courier in Bale Robe',
+      'food': 'Food',
+      'parcel': 'Parcel',
+      'ecommerce': 'Ecommerce',
+      'document': 'Document',
+      'electronics': 'Electronics',
+      'anything': 'Anything',
       'parcelDelivery': 'Parcel Delivery',
       'parcelSubtitle': 'Items, boxes & packages',
       'foodDelivery': 'Food & Drinks',
@@ -85,8 +110,38 @@ class AppLocalizations {
       'documentSubtitle': 'Urgent papers & letters',
       'expressDelivery': 'Express Courier',
       'expressSubtitle': 'Direct priority drop-off',
+      'specialPromo': 'SPECIAL PROMO',
+      'saveOnOrders': 'Save on Orders',
+      'promoSubtitle': 'Apply promo codes at checkout for instant discounts & free delivery!',
+      'freeDelivery': 'FREE DELIVERY',
+      'birrOff': 'BIRR OFF',
+      'percentOff': '% OFF',
+      'liveOrder': 'Live Order',
+      'expressCourier': 'Express Courier',
+      'active247': 'Active 24/7',
+      'tapToTrack': 'Tap to track',
+      'instantPickup': 'Instant Pickup',
+      'doorstepDropoff': 'Doorstep Dropoff',
+      'searchFoodHint': 'Search food or restaurant...',
+      'searchCategoryHint': 'Search',
+      'searchResults': 'Search results',
+      'clearFilters': 'Clear filters',
+      'filterMenuByCategory': 'Filter Menu by Category',
+      'reset': 'Reset',
+      'popularFood': 'Popular food',
+      'viewAll': 'View all',
+      'noDishesMatching': 'No dishes matching',
+      'noDishesAvailable': 'No dishes available right now.',
+      'dish': 'dish',
+      'dishes': 'dishes',
+      'dishesSelected': 'selected',
+      'partners': 'partners',
+      'totalInclDelivery': 'total (incl. delivery)',
+      'checkout': 'Checkout',
+      'viewAndComplete': 'View & Complete',
+      'active': 'Active',
 
-      // Deliveries on Home
+      // Home Deliveries Card
       'createDelivery': 'Request Delivery',
       'activeDelivery': 'Active Delivery',
       'activeDeliveries': 'Active Deliveries',
@@ -100,22 +155,94 @@ class AppLocalizations {
       'fastReliable': 'Fast & Reliable',
       'cityWideCoverage': 'City-wide coverage',
       'recentDeliveries': 'Recent Deliveries',
-      'viewAll': 'View All',
       'noPastDeliveries': 'No past deliveries yet',
 
-      // Delivery Form & Verification
+      // Create Delivery Flow
+      'step1Title': 'Service & Details',
+      'step2Title': 'Pickup & Destination',
+      'step3Title': 'Checkout & Payment',
+      'chooseService': 'Choose service',
+      'chooseServiceSub': 'Select what you need delivered',
+      'fromPartners': 'From\nPartners',
+      'fromPartnersSub': 'Food and\nshops',
+      'orderAnything': 'Order\nAnything',
+      'orderAnythingSub': 'Parcels and\nmore',
+      'yourOrderSelection': 'Your order selection',
+      'partnerSubtotal': 'Partner subtotal',
+      'addAnotherPartner': 'Add another partner',
+      'selectPickupLocation': 'Pickup location',
+      'selectDestinationLocation': 'Destination location',
+      'searchLocation': 'Search location',
+      'useCurrentGps': 'Use Current GPS Location',
+      'destinationRequired': 'Destination is required! Please enter destination or tap Use GPS.',
       'pickupLocation': 'Pickup Location',
       'destinationLocation': 'Destination Location',
       'itemCategory': 'Item Category',
       'itemDescription': 'Item Description',
+      'describeItemHint': 'Describe the item or package to be delivered',
       'receiverName': 'Receiver Name',
       'receiverPhone': 'Receiver Phone',
       'specialInstructions': 'Special Instructions (Optional)',
+      'specialInstructionsHint': 'e.g. Call upon arrival, gate code...',
       'submitRequest': 'Submit Delivery Request',
       'deliveryOtp': 'Delivery OTP',
       'otpInstruction': 'Provide this One-Time Password to your rider upon arrival to complete delivery.',
       'riderHasArrived': 'Rider Has Arrived!',
       'riderArrivedSub': 'Show this 4-digit code to complete the handoff safely.',
+
+      // Payment & Checkout
+      'paymentMethod': 'Payment Method',
+      'uploadReceipt': 'Upload Payment Receipt',
+      'receiptAttached': 'Receipt Attached',
+      'deliveryFee': 'Delivery Fee',
+      'subtotal': 'Subtotal',
+      'totalPayment': 'Total Payment',
+      'manualTransfer': 'Manual Transfer Instructions',
+      'transferTargetAccount': 'Transfer Target Account:',
+      'copiedToClipboard': 'copied to clipboard!',
+
+      // Delivery Tracking & Details
+      'customer': 'Customer',
+      'phone': 'Phone',
+      'pickup': 'Pickup',
+      'destination': 'Destination',
+      'item': 'Item',
+      'instructions': 'Instructions',
+      'cancellationReason': 'Cancellation Reason',
+      'paymentAndReceipt': 'Payment & Receipt',
+      'paymentMethodLabel': 'Method:',
+      'viewUploadedSlip': 'View Uploaded Transfer Slip',
+      'waitingForRiderAssignment': 'Waiting for Rider Assignment',
+      'waitingRiderDesc': 'Your delivery is submitted and awaiting admin dispatch. Once a rider is assigned, live tracking and rider contact will become available.',
+      'trackOrderStatus': 'Track Order Status',
+      'assignedRider': 'Assigned Rider',
+      'callRider': 'Call Rider',
+      'cancelDeliveryRequest': 'Cancel Delivery Request',
+      'cancelConfirmTitle': 'Cancel Delivery?',
+      'cancelConfirmMsg': 'Are you sure you want to cancel this delivery request?',
+      'keepDelivery': 'No, Keep It',
+      'yesCancel': 'Yes, Cancel',
+      'deliveryCancelled': 'Delivery request cancelled.',
+      'cancelFailed': 'Failed to cancel delivery.',
+      'showQrCode': 'Show QR Code',
+      'showOtpCode': 'Show 4-Digit Code',
+      'orderCompleted': 'Delivery Completed!',
+      'orderCompletedDesc': 'Thank you for using Balerra Delivery.',
+      'done': 'Done',
+      'orderPlaced': 'Order Placed',
+      'riderAssigned': 'Rider Assigned',
+      'pickedUp': 'Picked Up',
+      'arrived': 'Arrived',
+
+      // Notifications Screen
+      'all': 'All',
+      'unread': 'Unread',
+      'system': 'System',
+      'readAll': 'Read all',
+      'noNotifications': 'No notifications yet',
+      'clearAll': 'Clear All',
+      'clearNotificationsTitle': 'Clear All Notifications?',
+      'clearNotificationsMsg': 'Are you sure you want to delete all notifications?',
 
       // Profile & Settings
       'accountSettings': 'ACCOUNT SETTINGS',
@@ -134,22 +261,47 @@ class AppLocalizations {
       'aboutUsSub': 'Learn about our services across Bale Robe and beyond',
       'privacyPolicy': 'Privacy Policy',
       'termsOfService': 'Terms of Service',
+      'saveChanges': 'Save Changes',
+      'profileUpdated': 'Profile updated successfully!',
+      'updateFailed': 'Failed to update profile',
+      'fullNameRequired': 'Full name is required',
+      'phoneReadOnly': 'Phone Number (Read-only)',
+      'defaultAddress': 'Default Address (Optional)',
+      'addressHint': 'e.g. Bale Robe, Kebele 01',
+      'currentPassword': 'Current Password',
+      'enterCurrentPassword': 'Enter your current password',
+      'newPassword': 'New Password',
+      'min6Chars': 'Minimum 6 characters',
+      'confirmNewPassword': 'Confirm New Password',
+      'updatePassword': 'Update Password',
+      'passwordUpdated': 'Password updated successfully!',
+      'deliveryStatusUpdates': 'Delivery Status Updates',
+      'deliveryStatusUpdatesDesc': 'Real-time alerts when your order status changes (Picked up, On the way)',
+      'riderArrivalAlerts': 'Rider Arrival Alerts',
+      'riderArrivalAlertsDesc': 'Immediate alert and OTP reminder when rider arrives at your doorstep',
+      'smsBackupNotifications': 'SMS Backup Notifications',
+      'smsBackupDesc': 'Receive delivery updates and OTP via SMS if app is closed or offline',
+      'alertSoundsVibration': 'Alert Sounds & Vibration',
+      'alertSoundsDesc': 'Play distinctive audio tones for critical order arrival and OTP alerts',
+      'discountsPromotions': 'Discounts & Promotions',
+      'discountsPromotionsDesc': 'Exclusive restaurant coupons, holiday offers, and seasonal discounts',
+      'contactSupport': 'Contact Balerra Support',
+      'faq': 'Frequently Asked Questions',
+      'supportPhone': 'Support Phone',
+      'supportEmail': 'Support Email',
+      'headquarters': 'Headquarters',
+      'baleRobeEthiopia': 'Bale Robe, Oromia, Ethiopia',
 
-      // Common Controls
+      // Controls
       'cancel': 'Cancel',
       'save': 'Save',
       'confirm': 'Confirm',
       'ok': 'OK',
       'continueText': 'Continue',
       'back': 'Back',
-      'all': 'All',
       'inProgress': 'In Progress',
       'completed': 'Completed',
       'cancelled': 'Cancelled',
-      'clearAll': 'Clear All',
-      'clearNotificationsTitle': 'Clear All Notifications?',
-      'clearNotificationsMsg': 'Are you sure you want to delete all notifications?',
-      'noNotifications': 'No notifications yet',
 
       // Delivery Statuses
       'statusPending': 'Pending',
@@ -161,10 +313,56 @@ class AppLocalizations {
       'statusDelivered': 'Delivered',
       'statusCompleted': 'Completed',
       'statusCancelled': 'Cancelled',
+
+      // Flow & Verification Dialogs
+      'requestSubmitted': 'Request Submitted!',
+      'requestSubmittedSub': 'Your delivery request has been sent to our dispatch team.',
+      'trackingCodeOrId': 'Tracking Code / Delivery ID',
+      'waitingRiderAssignmentDesc': 'Please wait while the admin assigns an available rider. You can track assignment status or return home.',
+      'trackDeliveryStatus': 'Track Delivery Status',
+      'backToHome': 'Back to Home',
+      'deliveryVerification': 'Delivery Verification',
+      'qrCodePrimary': 'QR Code (Primary)',
+      'otpCode': 'OTP Code',
+      'qrScanInstruction': 'Show this QR code to the rider to scan and confirm package delivery.',
+      'otpUseAlternative': 'Rider camera not working? Use OTP code instead',
+      'otpTellRiderInstruction': 'Tell this 6-digit code to the rider after you have received your package.',
+      'packageReceivedDone': 'Package Received - Done',
+      'copyOtpCode': 'Copy OTP Code',
+      'otpCopied': 'OTP copied to clipboard!',
+      'trackingCodeCopied': 'Tracking code copied to clipboard!',
+      'inspectionWarning': 'Do not verify before physically receiving and inspecting your package.',
+      'priceBreakdown': 'Price Breakdown & POS Invoice',
+      'serviceAndPackingFee': 'Service & Packing Fee',
+      'totalPayableAmount': 'Total Payable Amount',
+      'paymentReceiptSlip': 'Payment Receipt Slip *',
+      'attachReceiptHint': 'Attach screenshot or camera photo of your transfer receipt',
+      'camera': 'Camera',
+      'gallery': 'Gallery',
+      'noReceiptYet': 'No receipt attached yet',
+      'inspectZoom': 'Inspect / Zoom',
+      'remove': 'Remove',
+      'okGotIt': 'OK, Got It',
+      'vehicle': 'Vehicle',
+      'trackRider': 'Track Rider',
+      'completedAt': 'Completed at',
+      'viewDetails': 'View Details',
+      'refreshStatus': 'Refresh Status',
+      'fullscreenLiveMap': 'Fullscreen Live Map',
+      'viewFullDeliveryDetails': 'View Full Delivery Details',
+      'copyTrackingCode': 'Copy Tracking Code',
+      'trackPackage': 'Track Package',
+      'waitingForRiderToVerifyOtp': 'Waiting for Rider to Verify OTP',
+      'waitingRiderOtpPrompt': 'You cannot complete the delivery yet. Please share your 6-digit OTP code below with the rider. The rider must enter and confirm it in their app to finish the delivery.',
+      'checkAgain': 'Check Again',
+      'dismiss': 'Dismiss',
     },
 
+    // =========================================================================
+    // AFAAN OROMOO
+    // =========================================================================
     'om': {
-      // General / App
+      // General / Brand
       'appName': 'Balerra Delivery',
       'tagline': 'Ergaa Saffisaa, Amanamaa fi Nageenya Qabu',
       'selectLanguage': 'Afaan Filadhaa',
@@ -173,6 +371,8 @@ class AppLocalizations {
       'english': 'English',
       'afaanOromo': 'Afaan Oromoo',
       'amharic': 'አማርኛ',
+      'sloganEn': 'From Bale, Delivered Smart.',
+      'sloganOm': 'Baale Irraa, Sirnaan Geessina.',
 
       // Navigation Tabs
       'home': 'Fuula Duraa',
@@ -212,13 +412,33 @@ class AppLocalizations {
       'logoutConfirmTitle': 'Balerra keessaa ba\'uu barbaadduu?',
       'logoutConfirmMessage': 'Herrega keessan keessaa ba\'uu keessan mirkaneeffattuu?',
       'verifiedCustomer': 'Maamila Mirkanaa\'e',
+      'resetPassword': 'Jecha Darbii Haaromsi',
+      'requestSent': 'Gaaffiin Ergameera',
+      'backToSignIn': 'Gara Seensatti Deebi\'i',
+      'forgotYourPassword': 'Jecha darbii irraanfattanii?',
+      'forgotPasswordPrompt': 'Lakk. bilbilaa keessan galchuun herrega keessan deebisaa argadhaa.',
 
-      // Home Services & Promo
-      'specialPromo': 'BEEKSISA ADDAA',
-      'saveOnOrders': 'Baasii Hir\'isi',
-      'promoSubtitle': 'Koodii beeksisaa galchuun hir\'ifama saffisaa fi ergaa bilisaa argadhaa!',
+      // Splash / Onboarding
+      'splashTitle1': 'Ergaa Saffisaa fi Qaxalee',
+      'splashDesc1': 'Baalee guutuutti ergaa keessan saffisaan, amanamaa fi nageenyaan ergaa fi fudhadhaa.',
+      'splashTitle2': 'Hordoffii Kallattii',
+      'splashDesc2': 'Nama ergaa geessu bakka fudhatamaa irraa kaasee hanga balbala keessaniitti maappii irratti hordofaa.',
+      'splashTitle3': 'Walharkaa Fuudhinsa OTP',
+      'splashDesc3': 'Geessituu wajjin kallattiin walqunnamuu fi koodii OTP\'n nageenya guutuun walharkaa fuudhaa.',
+      'skip': 'Darbii',
+      'getStarted': 'Jalqabaa',
+      'next': 'Itti Aanu',
+
+      // Home Services & Hero
+      'services': 'Tajaajiloota',
       'ourServices': 'Tajaajiloota Keenya',
       'servicesSubtitle': 'Fudhatama saffisaa fi tajaajila ergaa Baalee Roobee',
+      'food': 'Nyaata',
+      'parcel': 'Paarkazii',
+      'ecommerce': 'Daldala',
+      'document': 'Sanada',
+      'electronics': 'Elektirooniksii',
+      'anything': 'Waan Hunda',
       'parcelDelivery': 'Ergaa Paarkazii',
       'parcelSubtitle': 'Meeshaalee, saanduqa fi paakeejii',
       'foodDelivery': 'Nyaata & Dhugaatii',
@@ -227,8 +447,38 @@ class AppLocalizations {
       'documentSubtitle': 'Waraqaalee fi xalayaalee ariifachiisoo',
       'expressDelivery': 'Ergaa Saffisaa',
       'expressSubtitle': 'Kallattiin dursa kennuun geessuu',
+      'specialPromo': 'BEEKSISA ADDAA',
+      'saveOnOrders': 'Baasii Hir\'isi',
+      'promoSubtitle': 'Koodii beeksisaa galchuun hir\'ifama saffisaa fi ergaa bilisaa argadhaa!',
+      'freeDelivery': 'ERGAA BILISAA',
+      'birrOff': 'HIR\'IFAMA BIRRII',
+      'percentOff': 'HIR\'IFAMA %',
+      'liveOrder': 'Ajaja Kallattii',
+      'expressCourier': 'Ergaa Saffisaa',
+      'active247': 'Tajaajila 24/7',
+      'tapToTrack': 'Hordofuuf tuqaa',
+      'instantPickup': 'Fudhatama Saffisaa',
+      'doorstepDropoff': 'Balbala Dura Geessuu',
+      'searchFoodHint': 'Nyaata ykn mana nyaataa barbaadaa...',
+      'searchCategoryHint': 'Barbaadi',
+      'searchResults': 'Bu\'aa barbaachaa',
+      'clearFilters': 'Gingilchaa haaqi',
+      'filterMenuByCategory': 'Tarree nyaataa gosaan calali',
+      'reset': 'Haaromsi',
+      'popularFood': 'Nyaata Jaallatamaa',
+      'viewAll': 'Hunda Ilaali',
+      'noDishesMatching': 'Nyaanni walsimu hin jiru',
+      'noDishesAvailable': 'Ammaaf nyaanni qophaa\'e hin jiru.',
+      'dish': 'nyaata',
+      'dishes': 'nyaatawwan',
+      'dishesSelected': 'filatame',
+      'partners': 'michuuwwan',
+      'totalInclDelivery': 'waliigala (ergaa dabalatee)',
+      'checkout': 'Kaffalaa',
+      'viewAndComplete': 'Ilaalaa & Xumuraa',
+      'active': 'Hojii Irra',
 
-      // Deliveries on Home
+      // Home Deliveries Card
       'createDelivery': 'Ergaa Gaafadhaa',
       'activeDelivery': 'Ergaa Ammaa',
       'activeDeliveries': 'Ergaawwan Ammaa',
@@ -242,22 +492,94 @@ class AppLocalizations {
       'fastReliable': 'Saffisaa fi Amanamaa',
       'cityWideCoverage': 'Magaalaa guutuu keessatti',
       'recentDeliveries': 'Ergaawwan Dhiyoo',
-      'viewAll': 'Hunda Ilaali',
       'noPastDeliveries': 'Ergaan darbe hin jiru',
 
-      // Delivery Form & Verification
+      // Create Delivery Flow
+      'step1Title': 'Tajaajila & Odeeffannoo',
+      'step2Title': 'Bakka Fudhatamaa & Geessituu',
+      'step3Title': 'Kaffaltii & Xumura',
+      'chooseService': 'Tajaajila filadhaa',
+      'chooseServiceSub': 'Wanta ergamu filadhaa',
+      'fromPartners': 'Michuuwwan\nIrraa',
+      'fromPartnersSub': 'Nyaata fi\nsuuqota',
+      'orderAnything': 'Waan Hunda\nAjajaa',
+      'orderAnythingSub': 'Paarkazii fi\nkan biroo',
+      'yourOrderSelection': 'Filannoo ajaja keessanii',
+      'partnerSubtotal': 'Dimshaasha michuu',
+      'addAnotherPartner': 'Michuu biraa dabali',
+      'selectPickupLocation': 'Bakka fudhatamaa',
+      'selectDestinationLocation': 'Bakka geessituu',
+      'searchLocation': 'Bakka barbaadaa',
+      'useCurrentGps': 'Bakka GPS Ammaa Fayyadami',
+      'destinationRequired': 'Bakka geessituu galchuun dirqama!',
       'pickupLocation': 'Bakka Fudhatamaa',
       'destinationLocation': 'Bakka Geessituu',
       'itemCategory': 'Gosa Meeshaa',
       'itemDescription': 'Ibsa Meeshaa',
+      'describeItemHint': 'Meeshaa ergamu ibsaa',
       'receiverName': 'Maqaa Fudhataa',
       'receiverPhone': 'Bilbila Fudhataa',
       'specialInstructions': 'Qajeelfama Addaa (Filannoo)',
+      'specialInstructionsHint': 'fkn. Yeroo geessan bilbilaa, koodii balbalaa...',
       'submitRequest': 'Ergaa Gaafadhaa',
       'deliveryOtp': 'OTP Ergaa',
       'otpInstruction': 'Ergaa xumuruuf yeroo inni ga\'u koodii kana namicha ergaa geessuuf kennaa.',
       'riderHasArrived': 'Geessituun Ga\'eera!',
       'riderArrivedSub': 'Nageenyaan walharkaa fuudhuuf koodii lakkoofsa 4 kana agarsiisaa.',
+
+      // Payment & Checkout
+      'paymentMethod': 'Mala Kaffaltii',
+      'uploadReceipt': 'Ragaa Kaffaltii Olkaayaa',
+      'receiptAttached': 'Ragaan Qabateera',
+      'deliveryFee': 'Kaffaltii Ergaa',
+      'subtotal': 'Waliigala Duraa',
+      'totalPayment': 'Kaffaltii Waliigalaa',
+      'manualTransfer': 'Qajeelfama Kaffaltii Harkaatiin',
+      'transferTargetAccount': 'Herrega Kaffaltiin Itti Dhangala\'u:',
+      'copiedToClipboard': 'gara gabateetti waraabameera!',
+
+      // Delivery Tracking & Details
+      'customer': 'Maamila',
+      'phone': 'Bilbila',
+      'pickup': 'Bakka Fudhatamaa',
+      'destination': 'Bakka Geessituu',
+      'item': 'Meeshaa',
+      'instructions': 'Qajeelfama',
+      'cancellationReason': 'Sababa Haqameef',
+      'paymentAndReceipt': 'Kaffaltii & Nagahee',
+      'paymentMethodLabel': 'Mala:',
+      'viewUploadedSlip': 'Nagahee Kaffaltii Ilaali',
+      'waitingForRiderAssignment': 'Ramaddii Geessituu Eegaa Jira',
+      'waitingRiderDesc': 'Ergaan keessan ergamee jira. Yeroo geessituun ramadamu hordoffii kallattii fi qunnamtiin ni banama.',
+      'trackOrderStatus': 'Haala Ajajaa Hordofaa',
+      'assignedRider': 'Geessituu Ramadame',
+      'callRider': 'Geessituutti Bilbilaa',
+      'cancelDeliveryRequest': 'Ergaa Kana Haqaa',
+      'cancelConfirmTitle': 'Ergaa haquu barbaadduu?',
+      'cancelConfirmMsg': 'Ergaa kana haquu keessan mirkaneeffattuu?',
+      'keepDelivery': 'Lakki, Haata\'u',
+      'yesCancel': 'Eeyyee, Haaqi',
+      'deliveryCancelled': 'Ergaan haqameera.',
+      'cancelFailed': 'Ergaa haquun hin danda\'amne.',
+      'showQrCode': 'Koodii QR Agarsiisaa',
+      'showOtpCode': 'Koodii Lakkoofsa 4 Agarsiisaa',
+      'orderCompleted': 'Ergaan Xumurameera!',
+      'orderCompletedDesc': 'Balerra Delivery fayyadamuu keessaniif galatoomaa.',
+      'done': 'Xumurameera',
+      'orderPlaced': 'Ajajni Galmeeffameera',
+      'riderAssigned': 'Geessituun Ramadameera',
+      'pickedUp': 'Fudhatameera',
+      'arrived': 'Ga\'eera',
+
+      // Notifications Screen
+      'all': 'Hunda',
+      'unread': 'Kan hin dubbifamne',
+      'system': 'Sirna',
+      'readAll': 'Hunda dubbisi',
+      'noNotifications': 'Ammaaf beeksisni hin jiru',
+      'clearAll': 'Hunda Haaqi',
+      'clearNotificationsTitle': 'Beeksisa hunda haquu barbaadduu?',
+      'clearNotificationsMsg': 'Beeksisa hundumaa haquu keessan mirkaneeffattuu?',
 
       // Profile & Settings
       'accountSettings': 'QINDAA\'INA HERREGA',
@@ -276,22 +598,47 @@ class AppLocalizations {
       'aboutUsSub': 'Tajaajila keenya Baalee Roobee fi naannoo ishee baruuf',
       'privacyPolicy': 'Imaammata Nageenyaa',
       'termsOfService': 'Waliigaltee Tajaajilaa',
+      'saveChanges': 'Jijjiirama Olkaawi',
+      'profileUpdated': 'Profaayiliin milkaa\'inaan fooyya\'eera!',
+      'updateFailed': 'Profaayilii fooyyessuun hin danda\'amne',
+      'fullNameRequired': 'Maqaa guutuu galchuun dirqama',
+      'phoneReadOnly': 'Lakkoofsa Bilbilaa (Dubbisa qofa)',
+      'defaultAddress': 'Teessoo Durtii (Filannoo)',
+      'addressHint': 'fkn. Baalee Roobee, Ganda 01',
+      'currentPassword': 'Jecha Darbii Ammaa',
+      'enterCurrentPassword': 'Jecha darbii ammaa galchaa',
+      'newPassword': 'Jecha Darbii Haaraa',
+      'min6Chars': 'Yoo xiqqaate arfiilee 6',
+      'confirmNewPassword': 'Jecha Darbii Haaraa Mirkaneessi',
+      'updatePassword': 'Jecha Darbii Jijjiiri',
+      'passwordUpdated': 'Jechi darbii milkaa\'inaan jijjiirameera!',
+      'deliveryStatusUpdates': 'Haala Ergaa Yeroo Yeroon',
+      'deliveryStatusUpdatesDesc': 'Yeroo haalli ajaja keessanii jijjiiramu beeksisa saffisaa',
+      'riderArrivalAlerts': 'Beeksisa Ga\'iinsa Geessituu',
+      'riderArrivalAlertsDesc': 'Yeroo geessituun ga\'u beeksisa fi yaadachiisa OTP',
+      'smsBackupNotifications': 'Beeksisa Ergaa Gabaabaa (SMS)',
+      'smsBackupDesc': 'Yeroo intarneetiin hin jirre ergaa gabaabaan argadhaa',
+      'alertSoundsVibration': 'Sagalee & Raafama Beeksisaa',
+      'alertSoundsDesc': 'Beeksisa barbaachisaadhaaf sagalee dhageessisi',
+      'discountsPromotions': 'Hir\'ifama & Beeksisa',
+      'discountsPromotionsDesc': 'Kennaawwan addaa fi hir\'ifama yeroo',
+      'contactSupport': 'Deeggarsa Balera Qunnamaa',
+      'faq': 'Gaaffilee Yeroo Baay\'ee Gaafataman',
+      'supportPhone': 'Bilbila Deeggarsaa',
+      'supportEmail': 'Imeelii Deeggarsaa',
+      'headquarters': 'Waajjira Muummee',
+      'baleRobeEthiopia': 'Baalee Roobee, Oromiyaa, Itoophiyaa',
 
-      // Common Controls
+      // Controls
       'cancel': 'Dhiisi',
       'save': 'Olkaawi',
       'confirm': 'Mirkaneessi',
       'ok': 'TOLE',
       'continueText': 'Itti Fufi',
       'back': 'Duubatti',
-      'all': 'Hunda',
       'inProgress': 'Hojjetamaa jira',
       'completed': 'Xumurame',
       'cancelled': 'Haqame',
-      'clearAll': 'Hunda Haaqi',
-      'clearNotificationsTitle': 'Beeksisa hunda haquu barbaadduu?',
-      'clearNotificationsMsg': 'Beeksisa hundumaa haquu keessan mirkaneeffattuu?',
-      'noNotifications': 'Ammaaf beeksisni hin jiru',
 
       // Delivery Statuses
       'statusPending': 'Eegamaa jira',
@@ -303,10 +650,56 @@ class AppLocalizations {
       'statusDelivered': 'Geessifameera',
       'statusCompleted': 'Xumurameera',
       'statusCancelled': 'Haqameera',
+
+      // Flow & Verification Dialogs
+      'requestSubmitted': 'Gaaffiin Ergameera!',
+      'requestSubmittedSub': 'Gaaffiin ergaa keessanii gara qindeessitoota keenyaatti ergameera.',
+      'trackingCodeOrId': 'Koodii Hordoffii / ID Ergaa',
+      'waitingRiderAssignmentDesc': 'Mootorri bilisa ta\'e hamma ramadamutti mee eegaa. Haala ramaddii hordofuu yookiin fuula duraatti deebi\'uu dandeessu.',
+      'trackDeliveryStatus': 'Haala Ergaa Hordofaa',
+      'backToHome': 'Fuula Duraatti Deebi\'i',
+      'deliveryVerification': 'Mirkaneessa Ergaa',
+      'qrCodePrimary': 'Koodii QR (Dursa)',
+      'otpCode': 'Koodii OTP',
+      'qrScanInstruction': 'Ergaan gahuu isaa mirkaneessuuf koodii QR kana mootoraaf agarsiisaa.',
+      'otpUseAlternative': 'Kaameraan mootoraa hin hojjennee? Koodii OTP fayyadamaa',
+      'otpTellRiderInstruction': 'Ergaa keessan erga fudhattanii booda koodii lakkoofsa 6 qabu kana mootoraaf himaa.',
+      'packageReceivedDone': 'Ergaan Fudhatameera - Xumurame',
+      'copyOtpCode': 'Koodii OTP Waraabi',
+      'otpCopied': 'Koodiin OTP garagalfameera!',
+      'trackingCodeCopied': 'Koodiin hordoffii garagalfameera!',
+      'inspectionWarning': 'Ergaa keessan harkaan fudhattanii osoo hin sakatta\'in dura hin mirkaneessinaa.',
+      'priceBreakdown': 'Tarree Kafaltii & Nagahee POS',
+      'serviceAndPackingFee': 'Kaffaltii Tajaajilaa & Saamsuu',
+      'totalPayableAmount': 'Ida\'ama Kaffalamu Guutuu',
+      'paymentReceiptSlip': 'Nagahee Kaffaltii *',
+      'attachReceiptHint': 'Suuraa nagahee dabarsaa baankii ykn moobaayilaa dhiyeessaa',
+      'camera': 'Kaameraa',
+      'gallery': 'Gaalerii',
+      'noReceiptYet': 'Nagaheen kaffaltii hin qabsiifamne',
+      'inspectZoom': 'Ilaali / Guddisi',
+      'remove': 'Haqi',
+      'okGotIt': 'Tole, Hubadheera',
+      'vehicle': 'Konkolaataa/Mootora',
+      'trackRider': 'Mootora Hordofaa',
+      'completedAt': 'Yeroo xumurame',
+      'viewDetails': 'Bal\'ina Ilaali',
+      'refreshStatus': 'Haala Haaromsi',
+      'fullscreenLiveMap': 'Kaartaa Guutuu',
+      'viewFullDeliveryDetails': 'Bal\'ina Ergaa Guutuu',
+      'copyTrackingCode': 'Koodii Hordoffii Waraabi',
+      'trackPackage': 'Ergaa Hordofaa',
+      'waitingForRiderToVerifyOtp': 'Mootorri OTP Mirkaneessuuf Eegamaa Jira',
+      'waitingRiderOtpPrompt': 'Ergaa kana xumuruu hin dandeessan. Koodii OTP keessan mootoraaf kennaa. Mootorichi appii isaa irratti galchee xumuruu qaba.',
+      'checkAgain': 'Ammas Ilaali',
+      'dismiss': 'Dhiisi',
     },
 
+    // =========================================================================
+    // AMHARIC (አማርኛ)
+    // =========================================================================
     'am': {
-      // General / App
+      // General / Brand
       'appName': 'ባሌራ ዴሊቨሪ',
       'tagline': 'ፈጣን፣ አስተማማኝ እና ደህንነቱ የተጠበቀ ማድረሻ',
       'selectLanguage': 'ቋንቋ ይምረጡ',
@@ -315,6 +708,8 @@ class AppLocalizations {
       'english': 'English',
       'afaanOromo': 'Afaan Oromoo',
       'amharic': 'አማርኛ',
+      'sloganEn': 'From Bale, Delivered Smart.',
+      'sloganOm': 'Baale Irraa, Sirnaan Geessina.',
 
       // Navigation Tabs
       'home': 'መነሻ',
@@ -354,13 +749,33 @@ class AppLocalizations {
       'logoutConfirmTitle': 'ከባሌራ መውጣት ይፈልጋሉ?',
       'logoutConfirmMessage': 'እርግጠኛ ነዎት ከመለያዎ መውጣት ይፈልጋሉ?',
       'verifiedCustomer': 'የተረጋገጠ ደንበኛ',
+      'resetPassword': 'የይለፍ ቃል ይቀይሩ',
+      'requestSent': 'ጥያቄዎ ተልኳል',
+      'backToSignIn': 'ወደ መግቢያ ተመለስ',
+      'forgotYourPassword': 'የይለፍ ቃልዎን ረሱት?',
+      'forgotPasswordPrompt': 'ስልክ ቁጥርዎን በማስገባት የመለያዎን የይለፍ ቃል መልሰው ያግኙ።',
 
-      // Home Services & Promo
-      'specialPromo': 'ልዩ ቅናሽ',
-      'saveOnOrders': 'በቅናሽ እዘዙ',
-      'promoSubtitle': 'በቼክአውት ወቅት የፕሮሞ ኮድ በመጠቀም ቅናሾችን እና ነፃ ማድረሻዎችን ያግኙ!',
+      // Splash / Onboarding
+      'splashTitle1': 'ፈጣን እና ዘመናዊ ማድረሻ',
+      'splashDesc1': 'በባሌ እና አካባቢው እቃዎችን በፍጥነት፣ በአስተማማኝ ሁኔታ እና በሙሉ እርጋታ ይላኩ እና ይቀበሉ።',
+      'splashTitle2': 'የቀጥታ ክትትል',
+      'splashDesc2': 'የተመደበውን ሹፌር እቃውን ካነሳበት ጊዜ ጀምሮ ደጃፍዎ እስኪደርስ ድረስ በቀጥታ ካርታ ላይ ይከታተሉ።',
+      'splashTitle3': 'ደህንነቱ የተጠበቀ የOTP ርክክብ',
+      'splashDesc3': 'ከሹፌሩ ጋር ቀጥታ ግንኙነት እና ፈጣን የOTP ማረጋገጫ ለ100% አስተማማኝ እና የተረጋገጠ ርክክብ።',
+      'skip': 'ዝለል',
+      'getStarted': 'ይጀምሩ',
+      'next': 'ቀጣይ',
+
+      // Home Services & Hero
+      'services': 'አገልግሎቶች',
       'ourServices': 'አገልግሎቶቻችን',
       'servicesSubtitle': 'ፈጣን ማንሳት እና የፖስታ አገልግሎት በባሌ ሮቤ',
+      'food': 'ምግብ',
+      'parcel': 'የእቃ ማድረሻ',
+      'ecommerce': 'የኢኮሜርስ',
+      'document': 'ሰነዶች',
+      'electronics': 'ኤሌክትሮኒክስ',
+      'anything': 'ማንኛውም እቃ',
       'parcelDelivery': 'የእቃ ማድረሻ',
       'parcelSubtitle': 'እቃዎች፣ ጥቅሎች እና ሳጥኖች',
       'foodDelivery': 'ምግብና መጠጦች',
@@ -369,8 +784,38 @@ class AppLocalizations {
       'documentSubtitle': 'አስቸኳይ ወረቀቶችና ደብዳቤዎች',
       'expressDelivery': 'ፈጣን ፖስታ',
       'expressSubtitle': 'ቀጥታ ቅድሚያ የሚሰጠው ማድረሻ',
+      'specialPromo': 'ልዩ ቅናሽ',
+      'saveOnOrders': 'በቅናሽ እዘዙ',
+      'promoSubtitle': 'በቼክአውት ወቅት የፕሮሞ ኮድ በመጠቀም ቅናሾችን እና ነፃ ማድረሻዎችን ያግኙ!',
+      'freeDelivery': 'ነፃ ማድረሻ',
+      'birrOff': 'ብር ቅናሽ',
+      'percentOff': '% ቅናሽ',
+      'liveOrder': 'የቀጥታ ትዕዛዝ',
+      'expressCourier': 'ፈጣን ፖስታ',
+      'active247': 'የ24/7 አገልግሎት',
+      'tapToTrack': 'ለመከታተል ይንኩ',
+      'instantPickup': 'ፈጣን ማንሳት',
+      'doorstepDropoff': 'ደጃፍዎ ድረስ ማድረስ',
+      'searchFoodHint': 'ምግብ ወይም ሬስቶራንት ይፈልጉ...',
+      'searchCategoryHint': 'ይፈልጉ',
+      'searchResults': 'የፍለጋ ውጤቶች',
+      'clearFilters': 'ማጣሪያዎችን አጽዳ',
+      'filterMenuByCategory': 'የምግብ ዝርዝር በዓይነት ይምረጡ',
+      'reset': 'ዳግም አስጀምር',
+      'popularFood': 'ተወዳጅ ምግቦች',
+      'viewAll': 'ሁሉንም ይመልከቱ',
+      'noDishesMatching': 'የሚዛመድ ምግብ አልተገኘም',
+      'noDishesAvailable': 'በአሁኑ ሰዓት ምንም የተዘጋጀ ምግብ የለም።',
+      'dish': 'ምግብ',
+      'dishes': 'ምግቦች',
+      'dishesSelected': 'ተመርጧል',
+      'partners': 'አጋሮች',
+      'totalInclDelivery': 'ጠቅላላ (ከማድረሻ ጋር)',
+      'checkout': 'ክፍያ ፈጽሙ',
+      'viewAndComplete': 'ይመልከቱ እና ያጠናቁ',
+      'active': 'በሂደት ላይ',
 
-      // Deliveries on Home
+      // Home Deliveries Card
       'createDelivery': 'ማድረሻ ይጠይቁ',
       'activeDelivery': 'አሁን ያለ ማድረሻ',
       'activeDeliveries': 'አሁን ያሉ ማድረሻዎች',
@@ -384,22 +829,94 @@ class AppLocalizations {
       'fastReliable': 'ፈጣን እና አስተማማኝ',
       'cityWideCoverage': 'መላውን ከተማ ያካተተ',
       'recentDeliveries': 'የቅርብ ጊዜ ማድረሻዎች',
-      'viewAll': 'ሁሉንም ይመልከቱ',
       'noPastDeliveries': 'እስካሁን ምንም ያለፉ ማድረሻዎች የሉም',
 
-      // Delivery Form & Verification
+      // Create Delivery Flow
+      'step1Title': 'አገልግሎት እና ዝርዝሮች',
+      'step2Title': 'የመነሻ እና መድረሻ ቦታ',
+      'step3Title': 'ክፍያ እና ማጠቃለያ',
+      'chooseService': 'አገልግሎት ይምረጡ',
+      'chooseServiceSub': 'የሚላከውን እቃ ይምረጡ',
+      'fromPartners': 'ከአጋሮቻችን',
+      'fromPartnersSub': 'ምግብ እና\nሱቆች',
+      'orderAnything': 'ማንኛውንም\nእዘዙ',
+      'orderAnythingSub': 'ጥቅሎች እና\nሌሎች',
+      'yourOrderSelection': 'የትዕዛዝዎ ምርጫ',
+      'partnerSubtotal': 'የአጋር ንዑስ ድምር',
+      'addAnotherPartner': 'ሌላ አጋር ጨምር',
+      'selectPickupLocation': 'የመነሻ ቦታ',
+      'selectDestinationLocation': 'የመድረሻ ቦታ',
+      'searchLocation': 'ቦታ ይፈልጉ',
+      'useCurrentGps': 'የአሁኑን የGPS ቦታ ተጠቀም',
+      'destinationRequired': 'የመድረሻ ቦታ ማስገባት ግዴታ ነው!',
       'pickupLocation': 'የመነሻ ቦታ',
       'destinationLocation': 'የመድረሻ ቦታ',
       'itemCategory': 'የእቃው ዓይነት',
       'itemDescription': 'የእቃው ዝርዝር',
+      'describeItemHint': 'የሚላከውን እቃ ወይም ጥቅል ይግለጹ',
       'receiverName': 'የተቀባይ ስም',
       'receiverPhone': 'የተቀባይ ስልክ',
       'specialInstructions': 'ልዩ መመሪያ (አማራጭ)',
+      'specialInstructionsHint': 'ምሳሌ፡ ሲደርሱ ይደውሉ፣ የበር ቁጥር...',
       'submitRequest': 'የማድረሻ ጥያቄውን ላክ',
       'deliveryOtp': 'የማድረሻ OTP',
       'otpInstruction': 'ማድረሻውን ለማጠናቀቅ ሹፌሩ ሲደርስ ይህን OTP ይስጡት።',
       'riderHasArrived': 'ሹፌሩ ደርሷል!',
       'riderArrivedSub': 'ርክክቡን በደህና ለማጠናቀቅ ይህን ባለ 4 አሃዝ ኮድ ያሳዩ።',
+
+      // Payment & Checkout
+      'paymentMethod': 'የክፍያ ዘዴ',
+      'uploadReceipt': 'የክፍያ ደረሰኝ ያያይዙ',
+      'receiptAttached': 'ደረሰኝ ተያይዟል',
+      'deliveryFee': 'የማድረሻ ክፍያ',
+      'subtotal': 'ንዑስ ድምር',
+      'totalPayment': 'ጠቅላላ ክፍያ',
+      'manualTransfer': 'የባንክ ማስተላለፊያ መመሪያ',
+      'transferTargetAccount': 'ገንዘብ የሚላክበት የባንክ ሂሳብ፡',
+      'copiedToClipboard': 'ተቀድቷል!',
+
+      // Delivery Tracking & Details
+      'customer': 'ደንበኛ',
+      'phone': 'ስልክ',
+      'pickup': 'የመነሻ ቦታ',
+      'destination': 'የመድረሻ ቦታ',
+      'item': 'የእቃው ዓይነት',
+      'instructions': 'መመሪያ',
+      'cancellationReason': 'የተሰረዘበት ምክንያት',
+      'paymentAndReceipt': 'ክፍያ እና ደረሰኝ',
+      'paymentMethodLabel': 'ዘዴ፡',
+      'viewUploadedSlip': 'የተላከውን የክፍያ ደረሰኝ ይመልከቱ',
+      'waitingForRiderAssignment': 'የሹፌር ምደባ በመጠባበቅ ላይ',
+      'waitingRiderDesc': 'ትዕዛዝዎ ገብቷል፣ የሹፌር ምደባ በመጠባበቅ ላይ ነው። ሹፌር እንደተመደበ የቀጥታ ክትትል እና ስልክ ይከፈታል።',
+      'trackOrderStatus': 'የትዕዛዝ ሁኔታን ይከታተሉ',
+      'assignedRider': 'የተመደበ ሹፌር',
+      'callRider': 'ለሹፌሩ ይደውሉ',
+      'cancelDeliveryRequest': 'የማድረሻ ጥያቄውን ይሰርዙ',
+      'cancelConfirmTitle': 'ማድረሻውን መሰረዝ ይፈልጋሉ?',
+      'cancelConfirmMsg': 'እርግጠኛ ነዎት ይህን የማድረሻ ጥያቄ መሰረዝ ይፈልጋሉ?',
+      'keepDelivery': 'አይ፣ ይቆይ',
+      'yesCancel': 'አዎ፣ ሰርዝ',
+      'deliveryCancelled': 'የማድረሻ ጥያቄው ተሰርዟል።',
+      'cancelFailed': 'ማድረሻውን መሰረዝ አልተሳካም።',
+      'showQrCode': 'የQR ኮድ አሳይ',
+      'showOtpCode': 'ባለ 4 አሃዝ ኮድ አሳይ',
+      'orderCompleted': 'ማድረሻው ተጠናቋል!',
+      'orderCompletedDesc': 'ባሌራ ዴሊቨሪን ስለተጠቀሙ እናመሰግናለን።',
+      'done': 'ተጠናቋል',
+      'orderPlaced': 'ትዕዛዝ ገብቷል',
+      'riderAssigned': 'ሹፌር ተመድቧል',
+      'pickedUp': 'ተነስቷል',
+      'arrived': 'ደርሷል',
+
+      // Notifications Screen
+      'all': 'ሁሉም',
+      'unread': 'ያልተነበበ',
+      'system': 'የሲስተም',
+      'readAll': 'ሁሉንም አንብብ',
+      'noNotifications': 'እስካሁን ምንም ማሳወቂያዎች የሉም',
+      'clearAll': 'ሁሉንም አጽዳ',
+      'clearNotificationsTitle': 'ሁሉንም ማሳወቂያዎች ማጽዳት ይፈልጋሉ?',
+      'clearNotificationsMsg': 'እርግጠኛ ነዎት ሁሉንም ማሳወቂያዎች መሰረዝ ይፈልጋሉ?',
 
       // Profile & Settings
       'accountSettings': 'የመለያ ቅንብሮች',
@@ -418,22 +935,47 @@ class AppLocalizations {
       'aboutUsSub': 'በባሌ ሮቤ እና አካባቢው ስላሉ አገልግሎቶቻችን ይወቁ',
       'privacyPolicy': 'የግላዊነት ፖሊሲ',
       'termsOfService': 'የአገልግሎት ውሎች',
+      'saveChanges': 'ለውጦችን አስቀምጥ',
+      'profileUpdated': 'መገለጫዎ በተሳካ ሁኔታ ተሻሽሏል!',
+      'updateFailed': 'መገለጫውን ማሻሻል አልተሳካም',
+      'fullNameRequired': 'ሙሉ ስም ማስገባት ግዴታ ነው',
+      'phoneReadOnly': 'ስልክ ቁጥር (የማይቀየር)',
+      'defaultAddress': 'መደበኛ አድራሻ (አማራጭ)',
+      'addressHint': 'ምሳሌ፡ ባሌ ሮቤ፣ ቀበሌ 01',
+      'currentPassword': 'የአሁኑ የይለፍ ቃል',
+      'enterCurrentPassword': 'የአሁኑን የይለፍ ቃል ያስገቡ',
+      'newPassword': 'አዲስ የይለፍ ቃል',
+      'min6Chars': 'ቢያንስ 6 ቁምፊዎች',
+      'confirmNewPassword': 'አዲሱን የይለፍ ቃል ያረጋግጡ',
+      'updatePassword': 'የይለፍ ቃል ቀይር',
+      'passwordUpdated': 'የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!',
+      'deliveryStatusUpdates': 'የትዕዛዝ ሁኔታ ማሳወቂያዎች',
+      'deliveryStatusUpdatesDesc': 'የትዕዛዝዎ ሁኔታ ሲቀየር የቀጥታ ማሳወቂያዎች',
+      'riderArrivalAlerts': 'የሹፌር መድረስ ማሳወቂያ',
+      'riderArrivalAlertsDesc': 'ሹፌሩ ሲደርስ ፈጣን ማሳወቂያ እና የOTP ማስታወሻ',
+      'smsBackupNotifications': 'የSMS አጭር መልዕክት ማሳወቂያ',
+      'smsBackupDesc': 'ኢንተርኔት በማይኖርበት ጊዜ በSMS መልዕክት ይቀበሉ',
+      'alertSoundsVibration': 'የማሳወቂያ ድምጽ እና ንዝረት',
+      'alertSoundsDesc': 'ለአስፈላጊ ማሳወቂያዎች ድምጽ አሰማ',
+      'discountsPromotions': 'ቅናሾች እና ማስታወቂያዎች',
+      'discountsPromotionsDesc': 'ልዩ ቅናሾች እና ወቅታዊ ማስታወቂያዎች',
+      'contactSupport': 'የባሌራ ድጋፍ ሰጪዎችን ያግኙ',
+      'faq': 'ተደጋግመው የሚጠየቁ ጥያቄዎች',
+      'supportPhone': 'የድጋፍ ስልክ',
+      'supportEmail': 'የድጋፍ ኢሜይል',
+      'headquarters': 'ዋና መሥሪያ ቤት',
+      'baleRobeEthiopia': 'ባሌ ሮቤ፣ ኦሮሚያ፣ ኢትዮጵያ',
 
-      // Common Controls
+      // Controls
       'cancel': 'ይቅር',
       'save': 'አስቀምጥ',
       'confirm': 'አረጋግጥ',
       'ok': 'እሺ',
       'continueText': 'ይቀጥሉ',
       'back': 'ተመለስ',
-      'all': 'ሁሉም',
       'inProgress': 'በሂደት ላይ',
       'completed': 'የተጠናቀቀ',
       'cancelled': 'የተሰረዘ',
-      'clearAll': 'ሁሉንም አጽዳ',
-      'clearNotificationsTitle': 'ሁሉንም ማሳወቂያዎች ማጽዳት ይፈልጋሉ?',
-      'clearNotificationsMsg': 'እርግጠኛ ነዎት ሁሉንም ማሳወቂያዎች መሰረዝ ይፈልጋሉ?',
-      'noNotifications': 'እስካሁን ምንም ማሳወቂያዎች የሉም',
 
       // Delivery Statuses
       'statusPending': 'በመጠባበቅ ላይ',
@@ -445,6 +987,49 @@ class AppLocalizations {
       'statusDelivered': 'ደርሷል',
       'statusCompleted': 'ተጠናቋል',
       'statusCancelled': 'ተሰርዟል',
+
+      // Flow & Verification Dialogs
+      'requestSubmitted': 'ጥያቄዎ ገብቷል!',
+      'requestSubmittedSub': 'የማድረሻ ጥያቄዎ ወደ አከፋፋይ ቡድናችን ተልኳል።',
+      'trackingCodeOrId': 'የክትትል ኮድ / የማድረሻ መታወቂያ',
+      'waitingRiderAssignmentDesc': 'እባክዎ ሹፌር እስኪመደብ ይጠብቁ። የምደባውን ሁኔታ መከታተል ወይም ወደ ዋናው ገጽ መመለስ ይችላሉ።',
+      'trackDeliveryStatus': 'የማድረሻ ሁኔታን ይከታተሉ',
+      'backToHome': 'ወደ ዋና ገጽ ተመለስ',
+      'deliveryVerification': 'የማድረሻ ማረጋገጫ',
+      'qrCodePrimary': 'QR ኮድ (ዋና)',
+      'otpCode': 'የOTP ኮድ',
+      'qrScanInstruction': 'እቃው መድረሱን ለማረጋገጥ ይህንን የQR ኮድ ለሹፌሩ ያሳዩ።',
+      'otpUseAlternative': 'የሹፌሩ ካሜራ አልሰራም? በምትኩ የOTP ኮድ ይጠቀሙ',
+      'otpTellRiderInstruction': 'እቃዎን ከተቀበሉ በኋላ ይህንን ባለ 6 አሃዝ ኮድ ለሹፌሩ ይንገሩ።',
+      'packageReceivedDone': 'እቃው ተረክቧል - ተጠናቋል',
+      'copyOtpCode': 'የOTP ኮድ ቅዳ',
+      'otpCopied': 'የOTP ኮድ ተቀድቷል!',
+      'trackingCodeCopied': 'የክትትል ኮዱ ተቀድቷል!',
+      'inspectionWarning': 'እቃዎን በአካል ተቀብለው እስካልመረመሩ ድረስ አያረጋግጡ።',
+      'priceBreakdown': 'የዋጋ ዝርዝር እና የክፍያ ደረሰኝ',
+      'serviceAndPackingFee': 'የአገልግሎት እና የማሸጊያ ክፍያ',
+      'totalPayableAmount': 'አጠቃላይ የሚከፈል ድምር',
+      'paymentReceiptSlip': 'የክፍያ ደረሰኝ *',
+      'attachReceiptHint': 'የባንክ ወይም የሞባይል ክፍያ ደረሰኝ ፎቶ እዚህ ያያይዙ',
+      'camera': 'ካሜራ',
+      'gallery': 'ጋለሪ',
+      'noReceiptYet': 'እስካሁን ምንም ደረሰኝ አልተያያዘም',
+      'inspectZoom': 'ተመልከት / አጉላ',
+      'remove': 'አስወግድ',
+      'okGotIt': 'እሺ፣ ገብቶኛል',
+      'vehicle': 'ተሽከርካሪ/ሞተር',
+      'trackRider': 'ሹፌሩን ይከታተሉ',
+      'completedAt': 'የተጠናቀቀበት ሰዓት',
+      'viewDetails': 'ዝርዝሩን ይመልከቱ',
+      'refreshStatus': 'ሁኔታውን አድስ',
+      'fullscreenLiveMap': 'ሙሉ ካርታ',
+      'viewFullDeliveryDetails': 'ሙሉ የማድረሻ ዝርዝሮችን ይመልከቱ',
+      'copyTrackingCode': 'የክትትል ኮዱን ቅዳ',
+      'trackPackage': 'እቃውን ይከታተሉ',
+      'waitingForRiderToVerifyOtp': 'ሹፌሩ የOTP ኮድ እስኪያረጋግጥ በመጠባበቅ ላይ',
+      'waitingRiderOtpPrompt': 'እቃውን ገና ማጠናቀቅ አይቻልም። እባክዎ ባለ 6 አሃዝ የOTP ኮድዎን ለሹፌሩ ያጋሩ። ሹፌሩ በመተግበሪያው ላይ አስገብቶ ማረጋገጥ አለበት።',
+      'checkAgain': 'እንደገና አረጋግጥ',
+      'dismiss': 'ይቅር',
     },
   };
 
@@ -533,9 +1118,7 @@ class AppLocalizations {
   String get logoutConfirmMessage => t('logoutConfirmMessage');
   String get verifiedCustomer => t('verifiedCustomer');
 
-  String get specialPromo => t('specialPromo');
-  String get saveOnOrders => t('saveOnOrders');
-  String get promoSubtitle => t('promoSubtitle');
+  String get services => t('services');
   String get ourServices => t('ourServices');
   String get servicesSubtitle => t('servicesSubtitle');
   String get parcelDelivery => t('parcelDelivery');
@@ -546,6 +1129,10 @@ class AppLocalizations {
   String get documentSubtitle => t('documentSubtitle');
   String get expressDelivery => t('expressDelivery');
   String get expressSubtitle => t('expressSubtitle');
+  String get specialPromo => t('specialPromo');
+  String get saveOnOrders => t('saveOnOrders');
+  String get promoSubtitle => t('promoSubtitle');
+  String get popularFood => t('popularFood');
 
   String get createDelivery => t('createDelivery');
   String get activeDelivery => t('activeDelivery');
@@ -599,9 +1186,6 @@ class AppLocalizations {
   String get ok => t('ok');
   String get continueText => t('continueText');
   String get back => t('back');
-  String get step1 => t('step1');
-  String get step2 => t('step2');
-  String get step3 => t('step3');
   String get all => t('all');
   String get inProgress => t('inProgress');
   String get completed => t('completed');
@@ -610,6 +1194,106 @@ class AppLocalizations {
   String get clearNotificationsTitle => t('clearNotificationsTitle');
   String get clearNotificationsMsg => t('clearNotificationsMsg');
   String get noNotifications => t('noNotifications');
+
+  String get requestSubmitted => t('requestSubmitted');
+  String get requestSubmittedSub => t('requestSubmittedSub');
+  String get trackingCodeOrId => t('trackingCodeOrId');
+  String get waitingRiderAssignmentDesc => t('waitingRiderAssignmentDesc');
+  String get trackDeliveryStatus => t('trackDeliveryStatus');
+  String get backToHome => t('backToHome');
+
+  String get deliveryVerification => t('deliveryVerification');
+  String get qrCodePrimary => t('qrCodePrimary');
+  String get otpCode => t('otpCode');
+  String get packageReceivedDone => t('packageReceivedDone');
+  String get copyOtpCode => t('copyOtpCode');
+  String get otpCopied => t('otpCopied');
+  String get trackingCodeCopied => t('trackingCodeCopied');
+  String get inspectionWarning => t('inspectionWarning');
+
+  String get priceBreakdown => t('priceBreakdown');
+  String get serviceAndPackingFee => t('serviceAndPackingFee');
+  String get totalPayableAmount => t('totalPayableAmount');
+  String get paymentReceiptSlip => t('paymentReceiptSlip');
+  String get attachReceiptHint => t('attachReceiptHint');
+  String get camera => t('camera');
+  String get gallery => t('gallery');
+  String get noReceiptYet => t('noReceiptYet');
+  String get inspectZoom => t('inspectZoom');
+  String get remove => t('remove');
+  String get okGotIt => t('okGotIt');
+
+  String get vehicle => t('vehicle');
+  String get trackRider => t('trackRider');
+  String get completedAt => t('completedAt');
+  String get viewDetails => t('viewDetails');
+  String get refreshStatus => t('refreshStatus');
+  String get fullscreenLiveMap => t('fullscreenLiveMap');
+  String get viewFullDeliveryDetails => t('viewFullDeliveryDetails');
+  String get copyTrackingCode => t('copyTrackingCode');
+  String get trackPackage => t('trackPackage');
+  String get waitingForRiderToVerifyOtp => t('waitingForRiderToVerifyOtp');
+  String get waitingRiderOtpPrompt => t('waitingRiderOtpPrompt');
+  String get checkAgain => t('checkAgain');
+  String get dismiss => t('dismiss');
+
+  String get chooseService => t('chooseService');
+  String get chooseServiceSub => t('chooseServiceSub');
+  String get fromPartners => t('fromPartners');
+  String get fromPartnersSub => t('fromPartnersSub');
+  String get orderAnything => t('orderAnything');
+  String get orderAnythingSub => t('orderAnythingSub');
+  String get yourOrderSelection => t('yourOrderSelection');
+  String get partnerSubtotal => t('partnerSubtotal');
+  String get manualTransfer => t('manualTransfer');
+  String get transferTargetAccount => t('transferTargetAccount');
+  String get describeItemHint => t('describeItemHint');
+  String get subtotal => t('subtotal');
+  String get deliveryFee => t('deliveryFee');
+  String get totalPayment => t('totalPayment');
+  String get paymentMethod => t('paymentMethod');
+  String get paymentMethodLabel => t('paymentMethodLabel');
+  String get orderCompleted => t('orderCompleted');
+  String get orderCompletedDesc => t('orderCompletedDesc');
+  String get done => t('done');
+  String get showQrCode => t('showQrCode');
+  String get showOtpCode => t('showOtpCode');
+  String get assignedRider => t('assignedRider');
+  String get callRider => t('callRider');
+  String get cancelDeliveryRequest => t('cancelDeliveryRequest');
+  String get cancelConfirmTitle => t('cancelConfirmTitle');
+  String get cancelConfirmMsg => t('cancelConfirmMsg');
+  String get keepDelivery => t('keepDelivery');
+  String get yesCancel => t('yesCancel');
+  String get deliveryCancelled => t('deliveryCancelled');
+  String get cancelFailed => t('cancelFailed');
+  String get waitingForRiderAssignment => t('waitingForRiderAssignment');
+  String get waitingRiderDesc => t('waitingRiderDesc');
+  String get statusPending => t('statusPending');
+  String get statusAssigned => t('statusAssigned');
+  String get statusAccepted => t('statusAccepted');
+  String get statusArrived => t('statusArrived');
+  String get statusPickedUp => t('statusPickedUp');
+  String get statusOnTheWay => t('statusOnTheWay');
+  String get statusDelivered => t('statusDelivered');
+  String get statusCompleted => t('statusCompleted');
+  String get statusCancelled => t('statusCancelled');
+  String get orderPlaced => t('orderPlaced');
+  String get riderAssigned => t('riderAssigned');
+  String get pickedUp => t('pickedUp');
+  String get arrived => t('arrived');
+  String get pickup => t('pickup');
+  String get destination => t('destination');
+  String get item => t('item');
+  String get instructions => t('instructions');
+  String get customer => t('customer');
+  String get phone => t('phone');
+
+  String formatStep(int current, int total) {
+    if (locale.languageCode == 'om') return 'Tarkaanfii $current/$total';
+    if (locale.languageCode == 'am') return 'ደረጃ $current ከ $total';
+    return 'Step $current of $total';
+  }
 }
 
 class _AppLocalizationsDelegate

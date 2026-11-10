@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 
 class HelpSupportScreen extends StatelessWidget {
   const HelpSupportScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text(
-          'Help & Support',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        title: Text(
+          l10n.helpSupport,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () => Navigator.pop(context),
         ),
       ),
       body: SingleChildScrollView(
@@ -29,36 +36,36 @@ class HelpSupportScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Contact Balerra Support',
-                    style: TextStyle(
+                  Text(
+                    l10n.t('contactSupport'),
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Have an issue with your delivery request or need assistance? Our support team is here to help.',
-                    style: TextStyle(
+                  Text(
+                    l10n.helpSupportSub,
+                    style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                       height: 1.4,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _buildContactRow(Icons.phone_outlined, 'Support Phone', '+251 91 100 0000'),
+                  _buildContactRow(Icons.phone_outlined, l10n.t('supportPhone'), '+251 91 100 0000'),
                   const SizedBox(height: 12),
-                  _buildContactRow(Icons.email_outlined, 'Support Email', 'support@balera.com'),
+                  _buildContactRow(Icons.email_outlined, l10n.t('supportEmail'), 'support@balera.com'),
                   const SizedBox(height: 12),
-                  _buildContactRow(Icons.location_on_outlined, 'Headquarters', 'Addis Ababa, Ethiopia'),
+                  _buildContactRow(Icons.location_on_outlined, l10n.t('headquarters'), l10n.t('baleRobeEthiopia')),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Frequently Asked Questions',
-              style: TextStyle(
+            Text(
+              l10n.t('faq'),
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -95,12 +102,14 @@ class HelpSupportScreen extends StatelessWidget {
           child: Icon(icon, color: AppColors.primary, size: 18),
         ),
         const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-            Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+              Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+            ],
+          ),
         ),
       ],
     );

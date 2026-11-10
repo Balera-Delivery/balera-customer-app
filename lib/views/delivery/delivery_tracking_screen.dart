@@ -6,13 +6,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/real_google_map_view.dart';
 import '../../models/delivery_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/delivery_provider.dart';
 import '../../services/storage_service.dart';
-import 'delivery_completed_screen.dart';
 import 'delivery_details_screen.dart';
 import 'live_tracking_screen.dart';
 
@@ -186,18 +186,18 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
   String _getFlowStageName(int stage) {
     switch (stage) {
       case 6:
-        return 'Delivered & complete';
+        return context.l10n.statusDelivered;
       case 5:
-        return 'Rider arrived';
+        return context.l10n.statusArrived;
       case 4:
-        return 'On the way';
+        return context.l10n.statusOnTheWay;
       case 3:
-        return 'Item picked up';
+        return context.l10n.statusPickedUp;
       case 2:
-        return 'Rider assigned';
+        return context.l10n.statusAssigned;
       case 1:
       default:
-        return 'Order submitted';
+        return context.l10n.orderPlaced;
     }
   }
 
@@ -497,7 +497,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.refresh_rounded, color: AppColors.primary),
-                title: const Text('Refresh Status', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: Text(context.l10n.refreshStatus, style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: const Text('Poll current courier location & status'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -506,7 +506,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.map_rounded, color: AppColors.primary),
-                title: const Text('Fullscreen Live Map', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: Text(context.l10n.fullscreenLiveMap, style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: const Text('Expand interactive map to full screen'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -518,7 +518,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.receipt_long_rounded, color: AppColors.primary),
-                title: const Text('View Full Delivery Details', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: Text(context.l10n.viewFullDeliveryDetails, style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: const Text('Review package specifications and receipt'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -527,12 +527,12 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.copy_rounded, color: AppColors.primary),
-                title: const Text('Copy Tracking Code', style: TextStyle(fontWeight: FontWeight.w700)),
+                title: Text(context.l10n.copyTrackingCode, style: const TextStyle(fontWeight: FontWeight.w700)),
                 onTap: () {
                   Navigator.pop(ctx);
                   Clipboard.setData(ClipboardData(text: active.trackingCode ?? active.id));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Tracking code copied to clipboard!')),
+                    SnackBar(content: Text(context.l10n.trackingCodeCopied)),
                   );
                 },
               ),
@@ -552,7 +552,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
-          title: const Text('Track Order', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          title: Text(context.l10n.trackOrder, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
             onPressed: () => Navigator.pop(context),
@@ -570,7 +570,6 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
         active.status == "ARRIVED" ||
         active.status == "ARRIVED_AT_DROPOFF";
     final isCompleted = currentStage == 6 || active.status.toUpperCase() == "COMPLETED";
-    final isEnRouteOrArrived = (currentStage >= 4 || isArrived) && !isCompleted;
     if (isCompleted) {
       _checkAndShowCompletionDialog(active.status);
     }
@@ -700,9 +699,9 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                           ),
                         ],
                       ),
-                      child: const Text(
-                        'Track Package',
-                        style: TextStyle(
+                      child: Text(
+                        context.l10n.trackPackage,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_text_field.dart';
@@ -48,8 +49,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Password updated successfully!'),
+          SnackBar(
+            content: Text(context.l10n.t('passwordUpdated')),
             backgroundColor: AppColors.success,
           ),
         );
@@ -57,7 +58,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.errorMessage ?? 'Failed to update password'),
+            content: Text(authProvider.errorMessage ?? context.l10n.t('updateFailed')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -67,12 +68,18 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
-          'Change Password',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        title: Text(
+          l10n.changePassword,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () => Navigator.pop(context),
         ),
       ),
       body: SafeArea(
@@ -84,17 +91,17 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CustomTextField(
-                  label: 'Current Password',
-                  hint: 'Enter your current password',
+                  label: l10n.t('currentPassword'),
+                  hint: l10n.t('enterCurrentPassword'),
                   controller: _currentPasswordController,
                   isPassword: true,
                   prefixIcon: const Icon(Icons.lock_outline, color: AppColors.textMuted),
-                  validator: (val) => Validators.required(val, message: 'Current password is required'),
+                  validator: (val) => Validators.required(val, message: l10n.t('enterCurrentPassword')),
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
-                  label: 'New Password',
-                  hint: 'Minimum 6 characters',
+                  label: l10n.t('newPassword'),
+                  hint: l10n.t('min6Chars'),
                   controller: _newPasswordController,
                   isPassword: true,
                   prefixIcon: const Icon(Icons.lock_outline, color: AppColors.textMuted),
@@ -102,8 +109,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
-                  label: 'Confirm New Password',
-                  hint: 'Re-enter new password',
+                  label: l10n.t('confirmNewPassword'),
+                  hint: l10n.t('confirmNewPassword'),
                   controller: _confirmPasswordController,
                   isPassword: true,
                   prefixIcon: const Icon(Icons.lock_outline, color: AppColors.textMuted),
@@ -111,7 +118,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 ),
                 const SizedBox(height: 32),
                 CustomButton(
-                  text: 'Update Password',
+                  text: l10n.t('updatePassword'),
                   isLoading: _isLoading,
                   onPressed: _handleChangePassword,
                 ),

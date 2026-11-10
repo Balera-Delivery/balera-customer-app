@@ -201,14 +201,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             width: 1,
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.done_all_rounded, size: 14, color: Colors.white),
-                            SizedBox(width: 4),
+                            const Icon(Icons.done_all_rounded, size: 14, color: Colors.white),
+                            const SizedBox(width: 4),
                             Text(
-                              'Read all',
-                              style: TextStyle(
+                              l10n.t('readAll'),
+                              style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
@@ -285,16 +285,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               const SizedBox(width: 2.5),
                             ],
                             Flexible(
-                              child: Text(
-                                filter == 'All' ? l10n.all : filter,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                  color: isSelected ? const Color(0xFF0052EA) : Colors.white,
-                                  letterSpacing: -0.2,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  filter == 'All'
+                                      ? l10n.all
+                                      : filter == 'Unread'
+                                          ? l10n.t('unread')
+                                          : filter == 'Orders'
+                                              ? l10n.orders
+                                              : l10n.t('system'),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                    color: isSelected ? const Color(0xFF0052EA) : Colors.white,
+                                    letterSpacing: -0.2,
+                                  ),
+                                  maxLines: 1,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],

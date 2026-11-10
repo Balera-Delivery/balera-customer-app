@@ -161,7 +161,7 @@ class _RealGoogleMapViewState extends State<RealGoogleMapView> {
               shape: BoxShape.circle,
               color: Colors.white,
               boxShadow: [
-                BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 8, spreadRadius: 3),
+                BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 8, spreadRadius: 3),
               ],
               border: Border.all(color: AppColors.primary, width: 2.5),
             ),
@@ -285,7 +285,7 @@ class _RealGoogleMapViewState extends State<RealGoogleMapView> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.75),
+                  color: Colors.black.withValues(alpha: 0.75),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Row(

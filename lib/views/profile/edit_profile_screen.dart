@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_text_field.dart';
@@ -59,8 +60,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (mounted) {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profile updated successfully!'),
+          SnackBar(
+            content: Text(context.l10n.t('profileUpdated')),
             backgroundColor: AppColors.success,
           ),
         );
@@ -68,7 +69,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.errorMessage ?? 'Failed to update profile'),
+            content: Text(authProvider.errorMessage ?? context.l10n.t('updateFailed')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -79,13 +80,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().currentUser;
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
-          'Edit Profile',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        title: Text(
+          l10n.editProfile,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
@@ -101,15 +103,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CustomTextField(
-                  label: AppStrings.fullName,
-                  hint: 'Full Name',
+                  label: l10n.fullName,
+                  hint: l10n.enterFullName,
                   controller: _fullNameController,
                   prefixIcon: const Icon(Icons.person_outline, color: AppColors.textMuted),
-                  validator: (val) => Validators.required(val, message: 'Full name is required'),
+                  validator: (val) => Validators.required(val, message: l10n.t('fullNameRequired')),
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
-                  label: 'Phone Number (Read-only)',
+                  label: l10n.t('phoneReadOnly'),
                   controller: TextEditingController(text: user?.phoneNumber ?? ''),
                   readOnly: true,
                   prefixIcon: const Icon(Icons.phone_outlined, color: AppColors.textMuted),
@@ -117,7 +119,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(height: 16),
                 CustomTextField(
                   label: AppStrings.email,
-                  hint: 'Email address (Optional)',
+                  hint: 'Email (Optional)',
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   prefixIcon: const Icon(Icons.mail_outline, color: AppColors.textMuted),
@@ -125,14 +127,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
-                  label: 'Default Address (Optional)',
-                  hint: 'e.g. Bole, Addis Ababa',
+                  label: l10n.t('defaultAddress'),
+                  hint: l10n.t('addressHint'),
                   controller: _addressController,
                   prefixIcon: const Icon(Icons.home_outlined, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 32),
                 CustomButton(
-                  text: 'Save Changes',
+                  text: l10n.t('saveChanges'),
                   isLoading: _isLoading,
                   onPressed: _handleSave,
                 ),

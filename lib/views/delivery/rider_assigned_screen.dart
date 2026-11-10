@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
+import '../../models/delivery_model.dart';
 import '../../providers/delivery_provider.dart';
 import 'live_tracking_screen.dart';
-
-import '../../models/delivery_model.dart';
 
 class RiderAssignedScreen extends StatelessWidget {
   final DeliveryModel? delivery;
@@ -42,9 +42,9 @@ class RiderAssignedScreen extends StatelessWidget {
                 child: const Icon(Icons.check, color: Colors.white, size: 24),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Rider Assigned',
-                style: TextStyle(
+              Text(
+                context.l10n.riderAssigned,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -70,10 +70,10 @@ class RiderAssignedScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
+                    const CircleAvatar(
                       radius: 26,
-                      backgroundColor: const Color(0xFFDBEAFE),
-                      child: const Icon(Icons.person, color: AppColors.primary, size: 30),
+                      backgroundColor: Color(0xFFDBEAFE),
+                      child: Icon(Icons.person, color: AppColors.primary, size: 30),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -109,8 +109,8 @@ class RiderAssignedScreen extends StatelessWidget {
                     IconButton(
                       icon: Container(
                         padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFEFF6FF),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary, size: 18),
@@ -120,8 +120,8 @@ class RiderAssignedScreen extends StatelessWidget {
                     IconButton(
                       icon: Container(
                         padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFEFF6FF),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Icons.phone_outlined, color: AppColors.primary, size: 18),
@@ -135,19 +135,19 @@ class RiderAssignedScreen extends StatelessWidget {
               const SizedBox(height: 28),
 
               // Details Summary (Vehicle, Pickup, Destination, Item)
-              _buildInfoRow('Vehicle', rider?.vehicleInfo ?? 'Assigned Motorcycle'),
+              _buildInfoRow(context.l10n.vehicle, rider?.vehicleInfo ?? 'Assigned Motorcycle'),
               const Divider(height: 24, color: Color(0xFFF1F5F9)),
-              _buildInfoRow('Pickup', currentDelivery?.pickupLocation ?? 'Pickup Location'),
+              _buildInfoRow(context.l10n.pickup, currentDelivery?.pickupLocation ?? 'Pickup Location'),
               const Divider(height: 24, color: Color(0xFFF1F5F9)),
-              _buildInfoRow('Destination', currentDelivery?.destination ?? 'Destination'),
+              _buildInfoRow(context.l10n.destination, currentDelivery?.destination ?? 'Destination'),
               const Divider(height: 24, color: Color(0xFFF1F5F9)),
-              _buildInfoRow('Item', currentDelivery?.itemDescription ?? 'Package'),
+              _buildInfoRow(context.l10n.item, currentDelivery?.itemDescription ?? 'Package'),
 
               const Spacer(),
 
               // Track Rider Button (Screen 11)
               CustomButton(
-                text: 'Track Rider',
+                text: context.l10n.trackRider,
                 onPressed: () {
                   Navigator.pushReplacement(
                     context,
@@ -170,9 +170,11 @@ class RiderAssignedScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 90,
+          width: 105,
           child: Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 12,
               color: AppColors.textMuted,
@@ -180,6 +182,7 @@ class RiderAssignedScreen extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
             value,

@@ -195,7 +195,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
         return Transform.scale(
           scale: _scaleAnimation.value,
           child: Tooltip(
-            message: 'Request Delivery',
+            message: context.l10n.createDelivery,
             child: Container(
               width: 54,
               height: 54,
@@ -270,7 +270,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 4.0),
+        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primary.withValues(alpha: 0.12)
@@ -299,13 +299,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               ),
             ),
             const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? AppColors.primary : const Color(0xFF94A3B8),
-                letterSpacing: -0.2,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  color: isSelected ? AppColors.primary : const Color(0xFF94A3B8),
+                  letterSpacing: -0.2,
+                ),
+                maxLines: 1,
               ),
             ),
           ],

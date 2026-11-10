@@ -515,9 +515,9 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const Text(
-                    'Manual Transfer Instructions',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.manualTransfer,
+                    style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.normal,
@@ -543,9 +543,9 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Transfer Target Account:',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.transferTargetAccount,
+                    style: const TextStyle(
                       fontSize: 11,
                       color: AppColors.textMuted,
                       fontWeight: FontWeight.w600,
@@ -621,7 +621,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('OK, Got It', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(context.l10n.okGotIt, style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -999,7 +999,11 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
   // ---------------------------------------------------------------------------
   Widget _buildCurvedHeader() {
     final topPadding = MediaQuery.of(context).padding.top;
-    final stepTitles = ['Service & Details', 'Pickup & Destination', 'Checkout & Payment'];
+    final stepTitles = [
+      context.l10n.t('step1Title'),
+      context.l10n.t('step2Title'),
+      context.l10n.t('step3Title'),
+    ];
 
     return Container(
       width: double.infinity,
@@ -1109,15 +1113,20 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                stepTitles[_currentStep],
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  letterSpacing: -0.1,
+              Expanded(
+                child: Text(
+                  stepTitles[_currentStep],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    letterSpacing: -0.1,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4.5),
                 decoration: BoxDecoration(
@@ -1129,7 +1138,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                   ),
                 ),
                 child: Text(
-                  'Step ${_currentStep + 1} of 3',
+                  context.l10n.formatStep(_currentStep + 1, 3),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -1177,16 +1186,15 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
     final restaurantProvider = context.watch<RestaurantProvider>();
     final selectedRestaurant = restaurantProvider.selectedRestaurant;
     final selectedFood = restaurantProvider.selectedFoodItem;
-    final allHotels = restaurantProvider.restaurants;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         // 1. Choose Service Section Header
-        const Text(
-          'Choose service',
-          style: TextStyle(
+        Text(
+          context.l10n.t('chooseService'),
+          style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
             color: Color(0xFF0F172A),
@@ -1194,9 +1202,9 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
           ),
         ),
         const SizedBox(height: 2),
-        const Text(
-          'Select what you need delivered',
-          style: TextStyle(
+        Text(
+          context.l10n.t('chooseServiceSub'),
+          style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: Color(0xFF64748B),
@@ -1209,8 +1217,8 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
           children: [
             Expanded(
               child: _buildServiceOptionCard(
-                title: 'From\nPartners',
-                subtitle: 'Food and\nshops',
+                title: context.l10n.t('fromPartners'),
+                subtitle: context.l10n.t('fromPartnersSub'),
                 icon: Icons.room_service_outlined,
                 isSelected: isFood,
                 iconBgColor: const Color(0xFFFEF3C7),
@@ -1221,8 +1229,8 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: _buildServiceOptionCard(
-                title: 'Order\nAnything',
-                subtitle: 'Parcels and\nmore',
+                title: context.l10n.t('orderAnything'),
+                subtitle: context.l10n.t('orderAnythingSub'),
                 icon: Icons.inventory_2_outlined,
                 isSelected: isOther,
                 iconBgColor: const Color(0xFFDBEAFE),
@@ -1245,9 +1253,9 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Your order selection',
-                  style: TextStyle(
+                Text(
+                  context.l10n.t('yourOrderSelection'),
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF0F172A),
@@ -2118,22 +2126,30 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
-                height: 1.2,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF0F172A),
+                  height: 1.2,
+                ),
               ),
             ),
             const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Color(0xFF64748B),
-                height: 1.2,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Color(0xFF64748B),
+                  height: 1.2,
+                ),
               ),
             ),
           ],
@@ -2294,10 +2310,10 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
-                      'Pickup & Destination Locations',
-                      style: TextStyle(
+                      context.l10n.t('step2Title'),
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -2306,8 +2322,8 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      'Set where the rider collects and delivers your order',
-                      style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                      context.l10n.chooseServiceSub,
+                      style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
@@ -2380,15 +2396,15 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
             ),
           ] else ...[
             // Customer Custom Pickup Location
-            const Text(
-              'Pickup Location *',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+            Text(
+              '${context.l10n.pickupLocation} *',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
             ),
             const SizedBox(height: 4),
             TextField(
               controller: _pickupController,
               decoration: InputDecoration(
-                hintText: 'Enter pickup address in Bale Robe',
+                hintText: context.l10n.describeItemHint,
                 hintStyle: const TextStyle(fontSize: 11.5, color: AppColors.textMuted),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 filled: true,
@@ -2412,7 +2428,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Destination Address * (Required)',
+                  '${context.l10n.destinationLocation} *',
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -2567,10 +2583,10 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
-                      'Checkout & Payment',
-                      style: TextStyle(
+                      context.l10n.t('step3Title'),
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -2579,8 +2595,8 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      'Choose payment method & attach transaction receipt',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                      context.l10n.chooseServiceSub,
+                      style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
@@ -2609,13 +2625,17 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.point_of_sale_rounded, size: 16, color: AppColors.primary),
-                    SizedBox(width: 6),
-                    Text(
-                      'Price Breakdown & POS Invoice',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                    const Icon(Icons.point_of_sale_rounded, size: 16, color: AppColors.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        context.l10n.priceBreakdown,
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -2625,7 +2645,15 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Food Items Subtotal', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      Expanded(
+                        child: Text(
+                          context.l10n.subtotal,
+                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Text('${currencyFormatter.format(foodPrice)} Birr', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                     ],
                   ),
@@ -2635,7 +2663,15 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Delivery Fee (Bale direct)', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Expanded(
+                      child: Text(
+                        '${context.l10n.deliveryFee} (Bale direct)',
+                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     Text('${currencyFormatter.format(deliveryFee)} Birr', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   ],
                 ),
@@ -2645,7 +2681,15 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Service & Packing Fee', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      Expanded(
+                        child: Text(
+                          context.l10n.serviceAndPackingFee,
+                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Text('${currencyFormatter.format(serviceFee)} Birr', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                     ],
                   ),
@@ -2657,7 +2701,15 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total Payable Amount', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                    Expanded(
+                      child: Text(
+                        context.l10n.totalPayableAmount,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     Text(
                       '${currencyFormatter.format(totalPrice)} Birr',
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.primary),
@@ -2671,9 +2723,9 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
           const SizedBox(height: 16),
 
           // 2. PAYMENT METHOD SELECTOR
-          const Text(
-            'Select Payment Method *',
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+          Text(
+            '${context.l10n.paymentMethod} *',
+            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 8),
 
@@ -2742,14 +2794,14 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
           const SizedBox(height: 12),
 
           // 3. PAYMENT RECEIPT UPLOAD SECTION
-          const Text(
-            'Payment Receipt Slip *',
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+          Text(
+            context.l10n.paymentReceiptSlip,
+            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Attach screenshot or camera photo of your transfer receipt',
-            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          Text(
+            context.l10n.attachReceiptHint,
+            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 8),
 
@@ -2767,9 +2819,9 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                 children: [
                   const Icon(Icons.cloud_upload_rounded, size: 28, color: AppColors.primary),
                   const SizedBox(height: 4),
-                  const Text(
-                    'No receipt attached yet',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                  Text(
+                    context.l10n.noReceiptYet,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                   ),
                   const SizedBox(height: 10),
                   Row(
@@ -2778,7 +2830,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                         child: OutlinedButton.icon(
                           onPressed: _isPickingReceipt ? null : _pickFromCamera,
                           icon: const Icon(Icons.camera_alt_rounded, size: 14),
-                          label: const Text('Camera', style: TextStyle(fontSize: 11.5)),
+                          label: Text(context.l10n.camera, style: const TextStyle(fontSize: 11.5)),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,
                             side: const BorderSide(color: AppColors.primary),
@@ -2792,7 +2844,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                         child: ElevatedButton.icon(
                           onPressed: _isPickingReceipt ? null : _pickFromGallery,
                           icon: const Icon(Icons.photo_library_rounded, size: 14),
-                          label: const Text('Gallery', style: TextStyle(fontSize: 11.5)),
+                          label: Text(context.l10n.gallery, style: const TextStyle(fontSize: 11.5)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
@@ -2862,7 +2914,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                         child: OutlinedButton.icon(
                           onPressed: _showReceiptPreviewDialog,
                           icon: const Icon(Icons.visibility_rounded, size: 14),
-                          label: const Text('Inspect / Zoom', style: TextStyle(fontSize: 11)),
+                          label: Text(context.l10n.inspectZoom, style: const TextStyle(fontSize: 11)),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,
                             side: const BorderSide(color: AppColors.primary),

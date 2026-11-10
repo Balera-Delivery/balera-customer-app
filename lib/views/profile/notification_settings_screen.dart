@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
@@ -17,15 +18,17 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
-        title: const Text(
-          'Notification Settings',
-          style: TextStyle(
+        title: Text(
+          l10n.notificationSettings,
+          style: const TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 17,
             color: Color(0xFF0F172A),
@@ -52,8 +55,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 icon: Icons.local_shipping_outlined,
                 iconColor: AppColors.primary,
                 iconBg: const Color(0xFFEFF6FF),
-                title: 'Delivery Status Updates',
-                subtitle: 'Real-time alerts when your order status changes (Picked up, On the way)',
+                title: l10n.t('deliveryStatusUpdates'),
+                subtitle: l10n.t('deliveryStatusUpdatesDesc'),
                 value: _deliveryUpdates,
                 onChanged: (val) => setState(() => _deliveryUpdates = val),
               ),
@@ -62,8 +65,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 icon: Icons.two_wheeler_rounded,
                 iconColor: const Color(0xFF16A34A),
                 iconBg: const Color(0xFFDCFCE7),
-                title: 'Rider Arrival Alerts',
-                subtitle: 'Immediate alert and OTP reminder when rider arrives at your doorstep',
+                title: l10n.t('riderArrivalAlerts'),
+                subtitle: l10n.t('riderArrivalAlertsDesc'),
                 value: _riderArrival,
                 onChanged: (val) => setState(() => _riderArrival = val),
               ),
@@ -72,8 +75,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 icon: Icons.sms_outlined,
                 iconColor: const Color(0xFF0284C7),
                 iconBg: const Color(0xFFE0F2FE),
-                title: 'SMS Backup Notifications',
-                subtitle: 'Receive delivery updates and OTP via SMS if app is closed or offline',
+                title: l10n.t('smsBackupNotifications'),
+                subtitle: l10n.t('smsBackupDesc'),
                 value: _smsUpdates,
                 onChanged: (val) => setState(() => _smsUpdates = val),
               ),
@@ -88,8 +91,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 icon: Icons.volume_up_outlined,
                 iconColor: const Color(0xFFD97706),
                 iconBg: const Color(0xFFFEF3C7),
-                title: 'Alert Sounds & Vibration',
-                subtitle: 'Play distinctive audio tones for critical order arrival and OTP alerts',
+                title: l10n.t('alertSoundsVibration'),
+                subtitle: l10n.t('alertSoundsDesc'),
                 value: _soundEnabled,
                 onChanged: (val) => setState(() => _soundEnabled = val),
               ),
@@ -104,8 +107,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 icon: Icons.local_offer_outlined,
                 iconColor: const Color(0xFF9333EA),
                 iconBg: const Color(0xFFF3E8FF),
-                title: 'Discounts & Promotions',
-                subtitle: 'Exclusive restaurant coupons, holiday offers, and seasonal discounts',
+                title: l10n.t('discountsPromotions'),
+                subtitle: l10n.t('discountsPromotionsDesc'),
                 value: _promotions,
                 onChanged: (val) => setState(() => _promotions = val),
               ),
