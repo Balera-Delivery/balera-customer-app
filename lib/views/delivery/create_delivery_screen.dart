@@ -104,6 +104,10 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
   // Track collapsed state for partner cards in multi-partner order selection
   final Set<String> _collapsedPartners = <String>{};
 
+  // Multi-selection state for dishes from active partner before committing
+  final Map<String, FoodItemModel> _pendingSelectedFoods = <String, FoodItemModel>{};
+  bool _isSelectingPartnerDishes = false;
+
   // Checkout State
   PaymentMethod? _selectedPaymentMethod;
   UploadedReceipt? _uploadedReceipt;
@@ -288,6 +292,10 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
           Navigator.pop(ctx);
           restaurantProvider.selectRestaurant(restaurant).then((_) {
             if (mounted) {
+              setState(() {
+                _isSelectingPartnerDishes = true;
+                _pendingSelectedFoods.clear();
+              });
               _syncFromRestaurantProvider(restaurantProvider);
             }
           });
@@ -296,9 +304,38 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
     );
   }
 
-  void _onFoodItemSelected(FoodItemModel foodItem) {
+  void _toggleFoodSelection(FoodItemModel foodItem) {
+    setState(() {
+      if (_pendingSelectedFoods.containsKey(foodItem.id)) {
+        _pendingSelectedFoods.remove(foodItem.id);
+      } else {
+        _pendingSelectedFoods[foodItem.id] = foodItem;
+      }
+    });
+  }
+
+  void _commitSelectedFoods() {
+    if (_pendingSelectedFoods.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select at least one dish to proceed.'),
+          backgroundColor: AppColors.error,
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
     final restaurantProvider = context.read<RestaurantProvider>();
-    restaurantProvider.selectFoodItem(foodItem);
+    for (final food in _pendingSelectedFoods.values) {
+      restaurantProvider.addToCart(food);
+    }
+
+    setState(() {
+      _pendingSelectedFoods.clear();
+      _isSelectingPartnerDishes = false;
+    });
+
     _syncFromRestaurantProvider(restaurantProvider);
   }
 
@@ -385,6 +422,18 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Please select a partner hotel or restaurant before proceeding.'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        return;
+      }
+      if (restaurantProvider.cart.isEmpty && _pendingSelectedFoods.isNotEmpty) {
+        _commitSelectedFoods();
+      }
+      if (restaurantProvider.cart.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please select at least one dish from the partner menu before proceeding.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1185,7 +1234,6 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
     final isOther = _selectedCategory == DeliveryCategory.other;
     final restaurantProvider = context.watch<RestaurantProvider>();
     final selectedRestaurant = restaurantProvider.selectedRestaurant;
-    final selectedFood = restaurantProvider.selectedFoodItem;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1245,7 +1293,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
 
         // 2. ORDER DETAILS (FOOD vs OTHER)
         if (isFood) ...[
-          if (restaurantProvider.cart.isNotEmpty) ...[
+          if (restaurantProvider.cart.isNotEmpty && !_isSelectingPartnerDishes) ...[
             // ================================================================
             // MULTI-PARTNER ORDER SELECTION VIEW (Matches Screenshot exactly)
             // ================================================================
@@ -1907,15 +1955,57 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
 
             const SizedBox(height: 22),
 
-            // Select dish section (when cart is empty)
-            const Text(
-              'Select dish',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
-                letterSpacing: -0.2,
+            if (restaurantProvider.cart.isNotEmpty) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      _isSelectingPartnerDishes = false;
+                      _pendingSelectedFoods.clear();
+                    });
+                  },
+                  icon: const Icon(Icons.arrow_back_rounded, size: 16, color: Color(0xFF0052EA)),
+                  label: const Text(
+                    'Back to order selection',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF0052EA)),
+                  ),
+                ),
               ),
+              const SizedBox(height: 6),
+            ],
+
+            // Select dish section (when cart is empty or adding partner dishes)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Select dish',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0F172A),
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                if (_pendingSelectedFoods.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEFF6FF),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFBFDBFE)),
+                    ),
+                    child: Text(
+                      '${_pendingSelectedFoods.length} selected',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF0052EA),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 10),
 
@@ -1941,7 +2031,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
 
             const SizedBox(height: 14),
 
-            // Horizontal Dish Cards List
+            // Horizontal Dish Cards List with Multi-Selection & Next button
             if (restaurantProvider.isLoadingMenu) ...[
               const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
             ] else if (selectedRestaurant != null && selectedRestaurant.foods.isNotEmpty) ...[
@@ -1953,24 +2043,84 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                     return f.name.toLowerCase().contains(query);
                   }).toList();
 
-                  return SizedBox(
-                    height: 190,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: filteredFoods.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 12),
-                      itemBuilder: (context, idx) {
-                        final food = filteredFoods[idx];
-                        final isSelected = restaurantProvider.isFoodInCart(food.id) || selectedFood?.id == food.id;
+                  if (filteredFoods.isEmpty) {
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          'No dishes found matching your search',
+                          style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                        ),
+                      ),
+                    );
+                  }
 
-                        return _buildDishItemCard(
-                          food: food,
-                          isSelected: isSelected,
-                          quantityInCart: restaurantProvider.getFoodQuantityInCart(food.id),
-                          onTap: () => _onFoodItemSelected(food),
-                        );
-                      },
-                    ),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        height: 190,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: filteredFoods.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          itemBuilder: (context, idx) {
+                            final food = filteredFoods[idx];
+                            final isSelected = _pendingSelectedFoods.containsKey(food.id);
+
+                            return _buildDishItemCard(
+                              food: food,
+                              isSelected: isSelected,
+                              quantityInCart: isSelected ? 1 : 0,
+                              onTap: () => _toggleFoodSelection(food),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      // Prominent "Next" button under the dishes list
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _pendingSelectedFoods.isNotEmpty
+                                ? const Color(0xFF0052EA)
+                                : const Color(0xFF94A3B8),
+                            foregroundColor: Colors.white,
+                            elevation: _pendingSelectedFoods.isNotEmpty ? 2 : 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          onPressed: _commitSelectedFoods,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _pendingSelectedFoods.isEmpty
+                                    ? 'Next'
+                                    : 'Next (${_pendingSelectedFoods.length} ${_pendingSelectedFoods.length == 1 ? "dish" : "dishes"} selected)',
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Icon(Icons.arrow_forward_rounded, size: 18),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),
