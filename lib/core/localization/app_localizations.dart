@@ -168,6 +168,10 @@ class AppLocalizations {
       'orderAnything': 'Order\nAnything',
       'orderAnythingSub': 'Parcels and\nmore',
       'yourOrderSelection': 'Your order selection',
+      'yourPartner': 'Your partner',
+      'changePartner': 'Change partner',
+      'selectPartnerRestaurant': 'Select Partner Restaurant',
+      'tapToChoosePartner': 'Tap to choose partner in Bale Robe',
       'partnerSubtotal': 'Partner subtotal',
       'addAnotherPartner': 'Add another partner',
       'selectPickupLocation': 'Pickup location',
@@ -518,6 +522,10 @@ class AppLocalizations {
       'orderAnything': 'Waan Hunda\nAjajaa',
       'orderAnythingSub': 'Paarkazii fi\nkan biroo',
       'yourOrderSelection': 'Filannoo ajaja keessanii',
+      'yourPartner': 'Michuu keessan',
+      'changePartner': 'Michuu jijjiiraa',
+      'selectPartnerRestaurant': 'Manni Nyaataa Michuu Filadhaa',
+      'tapToChoosePartner': 'Bale Roobeetti michuu filachuuf tuqaa',
       'partnerSubtotal': 'Dimshaasha michuu',
       'addAnotherPartner': 'Michuu biraa dabali',
       'selectPickupLocation': 'Bakka fudhatamaa',
@@ -868,6 +876,10 @@ class AppLocalizations {
       'orderAnything': 'ማንኛውንም\nእዘዙ',
       'orderAnythingSub': 'ጥቅሎች እና\nሌሎች',
       'yourOrderSelection': 'የትዕዛዝዎ ምርጫ',
+      'yourPartner': 'የእርስዎ አጋር',
+      'changePartner': 'አጋር ቀይር',
+      'selectPartnerRestaurant': 'አጋር ሆቴል/ሬስቶራንት ይምረጡ',
+      'tapToChoosePartner': 'በባሌ ሮቤ አጋር ለመምረጥ ይንኩ',
       'partnerSubtotal': 'የአጋር ንዑስ ድምር',
       'addAnotherPartner': 'ሌላ አጋር ጨምር',
       'selectPickupLocation': 'የመነሻ ቦታ',
@@ -1283,6 +1295,10 @@ class AppLocalizations {
   String get orderAnything => t('orderAnything');
   String get orderAnythingSub => t('orderAnythingSub');
   String get yourOrderSelection => t('yourOrderSelection');
+  String get yourPartner => t('yourPartner');
+  String get changePartner => t('changePartner');
+  String get selectPartnerRestaurant => t('selectPartnerRestaurant');
+  String get tapToChoosePartner => t('tapToChoosePartner');
   String get partnerSubtotal => t('partnerSubtotal');
   String get manualTransfer => t('manualTransfer');
   String get transferTargetAccount => t('transferTargetAccount');
