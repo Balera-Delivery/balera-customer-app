@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../providers/delivery_provider.dart';
 import '../../providers/restaurant_provider.dart';
@@ -173,7 +174,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           children: [
             const Icon(Icons.check_circle, color: Colors.white, size: 18),
             const SizedBox(width: 8),
-            Expanded(child: Text('$label copied to clipboard!')),
+            Expanded(child: Text('$label ${context.l10n.copiedToClipboard}')),
           ],
         ),
         backgroundColor: const Color(0xFF1E293B),
@@ -224,9 +225,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const Text(
-                    'Manual Transfer Instructions',
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.normal),
+                  Text(
+                    context.l10n.manualTransfer,
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.normal),
                   ),
                 ],
               ),
@@ -248,9 +249,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Transfer Target Account:',
-                    style: TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w600),
+                  Text(
+                    context.l10n.transferTargetAccount,
+                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 4),
                   Row(
@@ -267,8 +268,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.copy_rounded, size: 18, color: AppColors.primary),
-                        tooltip: 'Copy account number',
-                        onPressed: () => _copyToClipboard(account.accountNumber, 'Account number'),
+                        tooltip: context.l10n.copyAccountNumber,
+                        onPressed: () => _copyToClipboard(account.accountNumber, context.l10n.accountNumber),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
@@ -276,7 +277,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Name: ${account.accountHolder}',
+                    '${context.l10n.accountHolderNameLabel} ${account.accountHolder}',
                     style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
                   ),
                 ],
@@ -287,17 +288,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               text: TextSpan(
                 style: const TextStyle(fontSize: 13.5, color: AppColors.textPrimary, height: 1.45),
                 children: [
-                  const TextSpan(text: 'Please send '),
+                  TextSpan(text: context.l10n.transferInstructionPrefix),
                   TextSpan(
                     text: formattedAmount,
                     style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
                   ),
-                  const TextSpan(text: ' to '),
+                  TextSpan(text: context.l10n.transferInstructionTo),
                   TextSpan(
                     text: '${account.title} (${account.accountNumber})',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  const TextSpan(text: ' and upload the transaction receipt below.'),
+                  TextSpan(text: context.l10n.transferInstructionSuffix),
                 ],
               ),
             ),
@@ -309,7 +310,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.help_outline_rounded, size: 16),
-                  label: const Text('Help'),
+                  label: Text(context.l10n.help),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.textSecondary,
                     side: const BorderSide(color: Color(0xFFCBD5E1)),
@@ -343,7 +344,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       }
                     });
                   },
-                  child: const Text('OK, Got It', style: TextStyle(fontWeight: FontWeight.w700)),
+                  child: Text(context.l10n.okGotIt, style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
             ],
@@ -376,24 +377,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   child: const Icon(Icons.support_agent_rounded, color: AppColors.primary, size: 24),
                 ),
                 const SizedBox(width: 12),
-                const Text(
-                  'Payment Assistance & Help',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                Text(
+                  context.l10n.paymentAssistanceTitle,
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            const Text(
-              'If you encounter any issues sending payments or verifying your transaction slip, our support team is available 24/7:',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+            Text(
+              context.l10n.paymentAssistanceDesc,
+              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
             ),
             const SizedBox(height: 16),
-            _buildSupportRow(Icons.phone_rounded, 'Call Support Hotline', '0911 000 000'),
+            _buildSupportRow(Icons.phone_rounded, context.l10n.callSupportHotline, '0911 000 000'),
             const SizedBox(height: 10),
-            _buildSupportRow(Icons.send_rounded, 'Telegram Support Channel', '@balera_support'),
+            _buildSupportRow(Icons.send_rounded, context.l10n.telegramSupportChannel, '@balera_support'),
             const SizedBox(height: 20),
             CustomButton(
-              text: 'Close Help',
+              text: context.l10n.closeHelp,
               type: ButtonType.outlined,
               height: 44,
               onPressed: () => Navigator.pop(ctx),

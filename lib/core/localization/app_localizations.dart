@@ -200,6 +200,19 @@ class AppLocalizations {
       'manualTransfer': 'Manual Transfer Instructions',
       'transferTargetAccount': 'Transfer Target Account:',
       'copiedToClipboard': 'copied to clipboard!',
+      'accountHolderNameLabel': 'Name:',
+      'copyAccountNumber': 'Copy account number',
+      'accountNumber': 'Account number',
+      'accountNumberCopied': 'Account number copied to clipboard!',
+      'transferInstructionPrefix': 'Please send ',
+      'transferInstructionTo': ' to ',
+      'transferInstructionSuffix': ' and upload the transaction receipt below.',
+      'help': 'Help',
+      'paymentAssistanceTitle': 'Payment Assistance & Help',
+      'paymentAssistanceDesc': 'If you encounter any issues sending payments or verifying your transaction slip, our support team is available 24/7:',
+      'callSupportHotline': 'Call Support Hotline',
+      'telegramSupportChannel': 'Telegram Support Channel',
+      'closeHelp': 'Close Help',
 
       // Delivery Tracking & Details
       'customer': 'Customer',
@@ -537,6 +550,19 @@ class AppLocalizations {
       'manualTransfer': 'Qajeelfama Kaffaltii Harkaatiin',
       'transferTargetAccount': 'Herrega Kaffaltiin Itti Dhangala\'u:',
       'copiedToClipboard': 'gara gabateetti waraabameera!',
+      'accountHolderNameLabel': 'Maqaa:',
+      'copyAccountNumber': 'Lakkoofsa herregaa waraabi',
+      'accountNumber': 'Lakkoofsa herregaa',
+      'accountNumberCopied': 'Lakkoofsi herregaa garagalfameera!',
+      'transferInstructionPrefix': 'Mee ',
+      'transferInstructionTo': ' gara ',
+      'transferInstructionSuffix': ' tti dabarsaa, sana booda nagahee kaffaltichaa armaan gaditti olkaa\'aa.',
+      'help': 'Gargaarsa',
+      'paymentAssistanceTitle': 'Gargaarsa & Deeggarsa Kaffaltii',
+      'paymentAssistanceDesc': 'Yoo kaffaltii erguu ykn nagahee mirkaneessuu irratti rakkoon isin mudate, gareen deeggarsa keenya yeroo hunda qophiidha:',
+      'callSupportHotline': 'Sarara Deeggarsaa Bilbilaa',
+      'telegramSupportChannel': 'Chaanalii Telegiraamii Deeggarsaa',
+      'closeHelp': 'Gargaarsa Cufi',
 
       // Delivery Tracking & Details
       'customer': 'Maamila',
@@ -874,6 +900,19 @@ class AppLocalizations {
       'manualTransfer': 'የባንክ ማስተላለፊያ መመሪያ',
       'transferTargetAccount': 'ገንዘብ የሚላክበት የባንክ ሂሳብ፡',
       'copiedToClipboard': 'ተቀድቷል!',
+      'accountHolderNameLabel': 'ስም፡',
+      'copyAccountNumber': 'የሂሳብ ቁጥር ቅዳ',
+      'accountNumber': 'የሂሳብ ቁጥር',
+      'accountNumberCopied': 'የሂሳብ ቁጥሩ ተቀድቷል!',
+      'transferInstructionPrefix': 'እባክዎ ',
+      'transferInstructionTo': ' ወደ ',
+      'transferInstructionSuffix': ' ያስተላልፉ እና የግብይት ደረሰኙን ከታች ያያይዙ።',
+      'help': 'እርዳታ',
+      'paymentAssistanceTitle': 'የክፍያ ድጋፍ እና እርዳታ',
+      'paymentAssistanceDesc': 'ክፍያዎችን ሲልኩ ወይም የግብይት ደረሰኝዎን ሲያረጋግጡ ችግር ካጋጠመዎት የድጋፍ ቡድናችን ሁልጊዜ ዝግጁ ነው፡',
+      'callSupportHotline': 'የድጋፍ መስመር ይደውሉ',
+      'telegramSupportChannel': 'የቴሌግራም ድጋፍ ቻናል',
+      'closeHelp': 'እርዳታን ዝጋ',
 
       // Delivery Tracking & Details
       'customer': 'ደንበኛ',
@@ -1247,6 +1286,20 @@ class AppLocalizations {
   String get partnerSubtotal => t('partnerSubtotal');
   String get manualTransfer => t('manualTransfer');
   String get transferTargetAccount => t('transferTargetAccount');
+  String get copiedToClipboard => t('copiedToClipboard');
+  String get accountHolderNameLabel => t('accountHolderNameLabel');
+  String get copyAccountNumber => t('copyAccountNumber');
+  String get accountNumber => t('accountNumber');
+  String get accountNumberCopied => t('accountNumberCopied');
+  String get transferInstructionPrefix => t('transferInstructionPrefix');
+  String get transferInstructionTo => t('transferInstructionTo');
+  String get transferInstructionSuffix => t('transferInstructionSuffix');
+  String get help => t('help');
+  String get paymentAssistanceTitle => t('paymentAssistanceTitle');
+  String get paymentAssistanceDesc => t('paymentAssistanceDesc');
+  String get callSupportHotline => t('callSupportHotline');
+  String get telegramSupportChannel => t('telegramSupportChannel');
+  String get closeHelp => t('closeHelp');
   String get describeItemHint => t('describeItemHint');
   String get subtotal => t('subtotal');
   String get deliveryFee => t('deliveryFee');

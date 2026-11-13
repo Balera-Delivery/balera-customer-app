@@ -465,7 +465,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
           children: [
             const Icon(Icons.check_circle, color: Colors.white, size: 18),
             const SizedBox(width: 8),
-            Expanded(child: Text('$label copied to clipboard!')),
+            Expanded(child: Text('$label ${context.l10n.copiedToClipboard}')),
           ],
         ),
         backgroundColor: const Color(0xFF1E293B),
@@ -568,8 +568,8 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.copy_rounded, size: 18, color: AppColors.primary),
-                        tooltip: 'Copy account number',
-                        onPressed: () => _copyToClipboard(account.accountNumber, 'Account number'),
+                        tooltip: context.l10n.copyAccountNumber,
+                        onPressed: () => _copyToClipboard(account.accountNumber, context.l10n.accountNumber),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
@@ -577,7 +577,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Name: ${account.accountHolder}',
+                    '${context.l10n.accountHolderNameLabel} ${account.accountHolder}',
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -596,17 +596,17 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                   height: 1.45,
                 ),
                 children: [
-                  const TextSpan(text: 'Please send '),
+                  TextSpan(text: context.l10n.transferInstructionPrefix),
                   TextSpan(
                     text: formattedAmount,
                     style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
                   ),
-                  const TextSpan(text: ' to '),
+                  TextSpan(text: context.l10n.transferInstructionTo),
                   TextSpan(
                     text: '${account.title} (${account.accountNumber})',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  const TextSpan(text: ' and upload the transaction receipt below.'),
+                  TextSpan(text: context.l10n.transferInstructionSuffix),
                 ],
               ),
             ),
