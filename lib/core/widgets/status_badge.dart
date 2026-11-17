@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_constants.dart';
+import '../localization/app_localizations.dart';
 
 class StatusBadge extends StatelessWidget {
   final String status;
@@ -42,7 +42,7 @@ class StatusBadge extends StatelessWidget {
     }
 
     final color = getStatusColor();
-    final displayLabel = AppConstants.formatStatus(status);
+    final displayLabel = context.l10n.formatDeliveryStatus(status);
 
     return Container(
       padding: padding,

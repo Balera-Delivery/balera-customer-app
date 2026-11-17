@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import '../main/main_navigation_screen.dart';
 import 'delivery_tracking_screen.dart';
@@ -63,19 +64,19 @@ class RequestSubmittedScreen extends StatelessWidget {
 
               const SizedBox(height: 32),
 
-              const Text(
-                'Request Submitted!',
-                style: TextStyle(
+              Text(
+                context.l10n.requestSubmitted,
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Your delivery request has been sent to our dispatch team.',
+              Text(
+                context.l10n.requestSubmittedSub,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
@@ -94,9 +95,9 @@ class RequestSubmittedScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    const Text(
-                      'Tracking Code / Delivery ID',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.trackingCodeOrId,
+                      style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textMuted,
                         fontWeight: FontWeight.w500,
@@ -119,17 +120,21 @@ class RequestSubmittedScreen extends StatelessWidget {
                         color: const Color(0xFFFEF3C7),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.hourglass_top_rounded, size: 14, color: Color(0xFFD97706)),
-                          SizedBox(width: 6),
-                          Text(
-                            'Waiting for Rider Assignment',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFFD97706),
+                          const Icon(Icons.hourglass_top_rounded, size: 14, color: Color(0xFFD97706)),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              context.l10n.waitingForRiderAssignment,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFD97706),
+                              ),
                             ),
                           ),
                         ],
@@ -140,10 +145,10 @@ class RequestSubmittedScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: 16),
-              const Text(
-                'Please wait while the admin assigns an available rider. You can track assignment status or return home.',
+              Text(
+                context.l10n.waitingRiderAssignmentDesc,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textMuted,
                   height: 1.4,
@@ -154,7 +159,7 @@ class RequestSubmittedScreen extends StatelessWidget {
 
               // Track Status Button
               CustomButton(
-                text: 'Track Delivery Status',
+                text: context.l10n.trackDeliveryStatus,
                 onPressed: () {
                   Navigator.pushReplacement(
                     context,
@@ -171,7 +176,7 @@ class RequestSubmittedScreen extends StatelessWidget {
 
               // Back to Home Button
               CustomButton(
-                text: 'Back to Home',
+                text: context.l10n.backToHome,
                 type: ButtonType.outlined,
                 onPressed: () {
                   Navigator.pushAndRemoveUntil(

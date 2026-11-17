@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../providers/delivery_provider.dart';
 import '../main/main_navigation_screen.dart';
@@ -50,18 +51,18 @@ class DeliveryCompletedScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              const Text(
-                'Delivery Completed!',
-                style: TextStyle(
+              Text(
+                context.l10n.orderCompleted,
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Your package was delivered\nsuccessfully.',
-                style: TextStyle(
+              Text(
+                context.l10n.orderCompletedDesc,
+                style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                   height: 1.4,
@@ -81,11 +82,11 @@ class DeliveryCompletedScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    _buildSummaryRow('Delivery ID', '#$deliveryId'),
+                    _buildSummaryRow(context.l10n.trackingCodeOrId, '#$deliveryId'),
                     const Divider(height: 24, color: Color(0xFFF1F5F9)),
-                    _buildSummaryRow('Rider', delivery?.rider?.fullName ?? 'Abdi Tesfaye'),
+                    _buildSummaryRow(context.l10n.assignedRider, delivery?.rider?.fullName ?? 'Abdi Tesfaye'),
                     const Divider(height: 24, color: Color(0xFFF1F5F9)),
-                    _buildSummaryRow('Completed at', 'Today, 10:48 AM'),
+                    _buildSummaryRow(context.l10n.completedAt, 'Today, 10:48 AM'),
                   ],
                 ),
               ),
@@ -94,7 +95,7 @@ class DeliveryCompletedScreen extends StatelessWidget {
 
               // Back to Home Button (Screen 16)
               CustomButton(
-                text: 'Back to Home',
+                text: context.l10n.backToHome,
                 onPressed: () {
                   Navigator.pushAndRemoveUntil(
                     context,
@@ -108,7 +109,7 @@ class DeliveryCompletedScreen extends StatelessWidget {
 
               // View Details Button
               CustomButton(
-                text: 'View Details',
+                text: context.l10n.viewDetails,
                 type: ButtonType.outlined,
                 onPressed: () {
                   if (delivery != null) {
@@ -133,13 +134,18 @@ class DeliveryCompletedScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            color: AppColors.textSecondary,
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
+        const SizedBox(width: 8),
         Text(
           value,
           style: const TextStyle(

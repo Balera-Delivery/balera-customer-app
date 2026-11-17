@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../providers/delivery_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../services/storage_service.dart';
@@ -36,11 +37,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
   @override
   void initState() {
     super.initState();
-    // Continuous subtle breathing pulse & glowing animation for center action button
+    // Subtle breathing pulse & glow for the center action button. It pulses a few times to draw
+    // attention, then rests (a never-ending animation redraws the screen ~60x/second and drains battery).
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1800),
-    )..repeat(reverse: true);
+    );
+    _pulseFewTimes();
 
     _scaleAnimation = Tween<double>(begin: 1.0, end: 1.08).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
@@ -58,6 +61,26 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     StorageService.saveLastNavIndex(_currentIndex);
   }
 
+  bool _isPulsing = false;
+
+  /// Plays the center-button pulse 3 times, then stops at rest.
+  Future<void> _pulseFewTimes() async {
+    if (_isPulsing) return;
+    _isPulsing = true;
+    try {
+      for (var i = 0; i < 3; i++) {
+        if (!mounted) return;
+        await _pulseController.forward().orCancel;
+        if (!mounted) return;
+        await _pulseController.reverse().orCancel;
+      }
+    } on TickerCanceled {
+      // Screen closed mid-animation: nothing to do.
+    } finally {
+      _isPulsing = false;
+    }
+  }
+
   @override
   void dispose() {
     _pulseController.dispose();
@@ -71,7 +94,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       });
       StorageService.saveLastNavIndex(index);
       if (index == 0) {
-        context.read<DeliveryProvider>().fetchDeliveries();
+        context.read<DeliveryProvider>().fetchDeliveries(silent: true);
+        _pulseFewTimes(); // gentle reminder of the main action when returning Home
       }
     }
   }
@@ -85,7 +109,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       extendBody: true,
       body: IndexedStack(
         index: _currentIndex,
-        children: _screens,
+        children: [
+          // Hidden tabs stay alive but have tickers/animations paused, and screens can check
+          // TickerMode.of(context) to skip background work (e.g. auto-refresh) when not visible.
+          for (var i = 0; i < _screens.length; i++)
+            TickerMode(enabled: i == _currentIndex, child: _screens[i]),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -128,7 +157,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                           index: 0,
                           icon: Icons.home_outlined,
                           activeIcon: Icons.home_rounded,
-                          label: 'Home',
+                          label: context.l10n.home,
                           isSelected: _currentIndex == 0,
                           onTap: () => _onTabSelected(0),
                         ),
@@ -138,7 +167,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                           index: 1,
                           icon: Icons.inventory_2_outlined,
                           activeIcon: Icons.inventory_2_rounded,
-                          label: 'Orders',
+                          label: context.l10n.orders,
                           isSelected: _currentIndex == 1,
                           onTap: () => _onTabSelected(1),
                         ),
@@ -151,7 +180,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                           index: 2,
                           icon: Icons.notifications_outlined,
                           activeIcon: Icons.notifications_rounded,
-                          label: 'Alerts',
+                          label: context.l10n.alerts,
                           isSelected: _currentIndex == 2,
                           badgeCount: unreadCount,
                           onTap: () => _onTabSelected(2),
@@ -162,7 +191,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                           index: 3,
                           icon: Icons.person_outline_rounded,
                           activeIcon: Icons.person_rounded,
-                          label: 'Account',
+                          label: context.l10n.account,
                           isSelected: _currentIndex == 3,
                           onTap: () => _onTabSelected(3),
                         ),
@@ -194,7 +223,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
         return Transform.scale(
           scale: _scaleAnimation.value,
           child: Tooltip(
-            message: 'Request Delivery',
+            message: context.l10n.createDelivery,
             child: Container(
               width: 54,
               height: 54,
@@ -204,8 +233,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xFF0052CC),
-                    Color(0xFF003893),
+                    Color(0xFF1D64EC),
+                    Color(0xFF0D50DB),
                   ],
                 ),
                 border: Border.all(
@@ -214,21 +243,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0047BA).withValues(alpha: 0.42),
+                    color: const Color(0xFF1D64EC).withValues(alpha: 0.38),
                     blurRadius: _glowAnimation.value,
                     spreadRadius: 1.5,
                     offset: const Offset(0, 4),
-                  ),
-                  BoxShadow(
-                    color: const Color(0xFF00D2FF).withValues(alpha: 0.32),
-                    blurRadius: _glowAnimation.value * 1.5,
-                    spreadRadius: 0.5,
-                    offset: const Offset(0, 0),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
                   ),
                 ],
               ),
@@ -249,46 +267,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                   borderRadius: BorderRadius.circular(27),
                   splashColor: Colors.white.withValues(alpha: 0.3),
                   highlightColor: Colors.white.withValues(alpha: 0.15),
-                  child: Center(
-                    child: Stack(
-                      alignment: Alignment.center,
-                      clipBehavior: Clip.none,
-                      children: [
-                        const Icon(
-                          Icons.local_shipping_rounded,
-                          color: Colors.white,
-                          size: 25,
-                        ),
-                        Positioned(
-                          right: -3,
-                          top: -3,
-                          child: Container(
-                            width: 15,
-                            height: 15,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF00E5FF),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFF003893),
-                                width: 1.8,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF00E5FF).withValues(alpha: 0.65),
-                                  blurRadius: 4,
-                                ),
-                              ],
-                            ),
-                            child: const Center(
-                              child: Icon(
-                                Icons.add_rounded,
-                                size: 9.5,
-                                color: Color(0xFF002266),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                  child: const Center(
+                    child: Icon(
+                      Icons.local_shipping_rounded,
+                      color: Colors.white,
+                      size: 26,
                     ),
                   ),
                 ),
@@ -315,7 +298,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 4.0),
+        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primary.withValues(alpha: 0.12)
@@ -344,13 +327,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               ),
             ),
             const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? AppColors.primary : const Color(0xFF94A3B8),
-                letterSpacing: -0.2,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  color: isSelected ? AppColors.primary : const Color(0xFF94A3B8),
+                  letterSpacing: -0.2,
+                ),
+                maxLines: 1,
               ),
             ),
           ],

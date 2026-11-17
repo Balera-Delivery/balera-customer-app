@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/real_google_map_view.dart';
 import '../../models/delivery_model.dart';
@@ -21,15 +24,36 @@ class LiveTrackingScreen extends StatefulWidget {
 }
 
 class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
+  Timer? _refreshTimer;
+
+  /// How often the rider's position is refreshed while this map is open.
+  static const Duration _refreshInterval = Duration(seconds: 10);
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final active = widget.delivery ?? context.read<DeliveryProvider>().activeDelivery;
-      if (active != null) {
-        context.read<DeliveryProvider>().fetchTracking(active.id);
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshTracking());
+    _refreshTimer = Timer.periodic(_refreshInterval, (_) => _refreshTracking());
+  }
+
+  /// Loads the latest rider position & status. Skipped while the app is in the background
+  /// or another screen is on top, so it doesn't waste battery or data.
+  void _refreshTracking() {
+    if (!mounted) return;
+    final appInForeground = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed ||
+        WidgetsBinding.instance.lifecycleState == null;
+    final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+    if (!appInForeground || !onTop) return;
+    final active = widget.delivery ?? context.read<DeliveryProvider>().activeDelivery;
+    if (active != null) {
+      context.read<DeliveryProvider>().fetchTracking(active.id);
+    }
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -43,10 +67,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
-          '#${delivery?.trackingCode ?? delivery?.id ?? 'DLV-00126'}',
+          '#${delivery?.trackingCode ?? delivery?.id ?? ''}',
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
         ),
         actions: [
+          // Developer preview menu (opens design preview screens): hidden in release builds.
+          if (kDebugMode)
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: (val) {
@@ -127,7 +153,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              rider != null ? 'Rider: ${rider.fullName}' : 'Arranging Rider...',
+                              rider != null ? context.l10n.t('riderNamed').replaceAll('{name}', rider.fullName) : context.l10n.t('arrangingRider'),
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
@@ -160,15 +186,15 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: const [
+                        children: [
                           Text(
-                            'Delivery Status',
+                            context.l10n.t('deliveryStatusTitle'),
                             style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                           ),
                           Row(
                             children: [
                               Text(
-                                'In Transit',
+                                context.l10n.t('inTransit'),
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -200,19 +226,19 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Icon(Icons.qr_code_2_rounded, size: 14, color: Color(0xFF166534)),
                                 SizedBox(width: 4),
                                 Text(
-                                  'QR & OTP Code',
+                                  context.l10n.t('qrOtpCode'),
                                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF166534)),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              delivery?.otpCode ?? '482913',
+                              (delivery?.otpCode?.isNotEmpty == true) ? delivery!.otpCode! : '------',
                               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 4, color: AppColors.primary),
                             ),
                           ],
@@ -229,14 +255,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                               context,
                               MaterialPageRoute(
                                 builder: (_) => DeliveryOtpScreen(
-                                  deliveryId: delivery?.trackingCode ?? delivery?.id ?? 'DLV-00126',
+                                  deliveryId: delivery?.trackingCode ?? delivery?.id ?? '',
                                   otpCode: delivery?.otpCode,
                                   qrCodeToken: delivery?.qrCodeToken,
                                 ),
                               ),
                             );
                           },
-                          label: const Text('Show QR & OTP', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                          label: Text(context.l10n.t('showQrOtp'), style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
                         ),
                       ],
                     ),
@@ -248,7 +274,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       if (rider != null) ...[
                         Expanded(
                           child: CustomButton(
-                            text: 'Contact Rider',
+                            text: context.l10n.t('contactRider'),
                             type: ButtonType.outlined,
                             height: 46,
                             onPressed: () {
@@ -264,7 +290,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       ],
                       Expanded(
                         child: CustomButton(
-                          text: 'Delivery Details',
+                          text: context.l10n.t('deliveryDetailsTitle'),
                           height: 46,
                           onPressed: () {
                             if (delivery != null) {
@@ -308,7 +334,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             ListTile(
               leading: const CircleAvatar(backgroundColor: Color(0xFFEFF6FF), child: Icon(Icons.phone, color: AppColors.primary)),
               title: Text('Call $riderPhone'),
-              subtitle: const Text('Open phone dialer', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+              subtitle: Text(context.l10n.t('openPhoneDialer'), style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
               onTap: () async {
                 Navigator.pop(ctx);
                 final cleanPhone = riderPhone.replaceAll(RegExp(r'\s+'), '');
@@ -316,15 +342,17 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 try {
                   await launchUrl(uri, mode: LaunchMode.externalApplication);
                 } catch (_) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Could not open phone dialer for $cleanPhone')),
-                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Could not open phone dialer for $cleanPhone')),
+                    );
+                  }
                 }
               },
             ),
             ListTile(
               leading: const CircleAvatar(backgroundColor: Color(0xFFEFF6FF), child: Icon(Icons.chat, color: AppColors.primary)),
-              title: const Text('Send In-App Message'),
+              title: Text(context.l10n.t('sendMessage')),
               onTap: () => Navigator.pop(ctx),
             ),
           ],

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:provider/provider.dart';
+import '../../core/localization/app_localizations.dart';
+import '../../core/widgets/language_selector_sheet.dart';
+import '../../providers/language_provider.dart';
 import '../../services/storage_service.dart';
 import '../auth/login_screen.dart';
 
@@ -51,11 +55,12 @@ class _SplashScreenState extends State<SplashScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<SplashPageItem> _pages = const [
+  // Getter (not a field) so the slides read translations from context when the screen builds.
+  List<SplashPageItem> get _pages => [
     SplashPageItem(
-      title: 'Fast & Smart Delivery',
+      title: context.l10n.t('onboardTitle1'),
       description:
-          'Send and receive packages anywhere across Bale quickly, reliably, and with complete peace of mind.',
+          context.l10n.t('onboardDesc1'),
       imagePath: 'assets/logo/balera_logo.png',
       isLogo: true,
       badges: [
@@ -90,9 +95,9 @@ class _SplashScreenState extends State<SplashScreen> {
       ],
     ),
     SplashPageItem(
-      title: 'Real-Time Tracking',
+      title: context.l10n.t('onboardTitle2'),
       description:
-          'Track your assigned rider live on the map from pickup to your doorstep with guaranteed prompt arrival.',
+          context.l10n.t('onboardDesc2'),
       imagePath: 'assets/images/rider_delivery.jpg',
       isLogo: false,
       badges: [
@@ -127,9 +132,9 @@ class _SplashScreenState extends State<SplashScreen> {
       ],
     ),
     SplashPageItem(
-      title: 'Secure OTP Handover',
+      title: context.l10n.t('onboardTitle3'),
       description:
-          'Direct rider communication and instant OTP verification for a 100% safe, verified doorstep delivery.',
+          context.l10n.t('onboardDesc3'),
       imagePath: 'assets/images/delivery_handover.jpg',
       isLogo: false,
       badges: [
@@ -225,98 +230,138 @@ class _SplashScreenState extends State<SplashScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              // Top Brand Header & Slogan Section (Centered cleanly)
+              // Top Brand Header & Slogan Section
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    // App Title with Clean, Simple Typography
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        // App Title with Clean, Simple Typography
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF0052CC),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            RichText(
+                              textAlign: TextAlign.center,
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: 'BALERA ',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.5,
+                                      color: const Color(0xFF003893),
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: 'DELIVERY',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.5,
+                                      color: const Color(0xFF0052CC),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF0052CC),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 6),
+
+                        // Slogan Badge Pill
                         Container(
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFF0052CC),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 3.5),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0047BA).withValues(alpha: 0.07),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: const Color(0xFF0047BA).withValues(alpha: 0.12),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            context.tr('sloganEn'),
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF0047BA),
+                              letterSpacing: 0.3,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        RichText(
-                          textAlign: TextAlign.center,
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: 'BALERA ',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.5,
-                                  color: const Color(0xFF003893),
-                                ),
-                              ),
-                              TextSpan(
-                                text: 'DELIVERY',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.5,
-                                  color: const Color(0xFF0052CC),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFF0052CC),
+
+                        const SizedBox(height: 4),
+
+                        // Subtitle Slogan
+                        Text(
+                          context.tr('sloganOm'),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF64748B),
+                            letterSpacing: 0.2,
                           ),
                         ),
                       ],
                     ),
 
-                    const SizedBox(height: 6),
-
-                    // Slogan Badge Pill
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 3.5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0047BA).withValues(alpha: 0.07),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: const Color(0xFF0047BA).withValues(alpha: 0.12),
-                          width: 1,
+                    // Top-right language picker icon
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: InkWell(
+                        onTap: () => LanguageSelectorSheet.show(context),
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0047BA).withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: const Color(0xFF0047BA).withValues(alpha: 0.2),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.language_rounded, size: 15, color: Color(0xFF0047BA)),
+                              const SizedBox(width: 4),
+                              Text(
+                                context.watch<LanguageProvider>().currentLanguageShortCode,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF0047BA),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        'From Bale, Delivered Smart.',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0047BA),
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 4),
-
-                    // Afaan Oromoo Subtitle Slogan
-                    Text(
-                      'Baale Irraa, Sirnaan Geessina.',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF64748B),
-                        letterSpacing: 0.2,
                       ),
                     ),
                   ],
@@ -494,7 +539,11 @@ class _SplashScreenState extends State<SplashScreen> {
 
                           // Text Content: Title (Clean, Simple, Professional Style)
                           Text(
-                            item.title,
+                            index == 0
+                                ? context.tr('splashTitle1')
+                                : index == 1
+                                    ? context.tr('splashTitle2')
+                                    : context.tr('splashTitle3'),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: isShortScreen ? 21 : 23,
                               fontWeight: FontWeight.w700,
@@ -513,7 +562,11 @@ class _SplashScreenState extends State<SplashScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10.0),
                             child: Text(
-                              item.description,
+                              index == 0
+                                  ? context.tr('splashDesc1')
+                                  : index == 1
+                                      ? context.tr('splashDesc2')
+                                      : context.tr('splashDesc3'),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: isShortScreen ? 13.5 : 14.5,
                                 fontWeight: FontWeight.w400,
@@ -562,7 +615,7 @@ class _SplashScreenState extends State<SplashScreen> {
                               ),
                             ),
                             child: Text(
-                              'Skip',
+                              context.tr('skip'),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w600,
@@ -701,7 +754,7 @@ class _SplashScreenState extends State<SplashScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
-                                    'Get Started',
+                                    context.tr('getStarted'),
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,

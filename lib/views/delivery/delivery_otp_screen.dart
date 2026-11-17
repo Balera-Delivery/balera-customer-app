@@ -5,9 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../providers/delivery_provider.dart';
-import 'delivery_completed_screen.dart';
 
 class DeliveryOtpScreen extends StatefulWidget {
   final String deliveryId;
@@ -16,7 +16,7 @@ class DeliveryOtpScreen extends StatefulWidget {
 
   const DeliveryOtpScreen({
     super.key,
-    this.deliveryId = 'DLV-00126',
+    required this.deliveryId,
     this.otpCode,
     this.qrCodeToken,
   });
@@ -35,17 +35,22 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
   @override
   void initState() {
     super.initState();
-    _loadedOtp = widget.otpCode;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final provider = context.read<DeliveryProvider>();
-      final otp = await provider.fetchDeliveryOtp(widget.deliveryId);
-      if (mounted && otp != null && otp.isNotEmpty) {
-        setState(() {
-          _loadedOtp = otp;
-        });
-      }
-    });
+    _loadedOtp = (widget.otpCode != null && widget.otpCode!.isNotEmpty) ? widget.otpCode : null;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadOtpIfMissing());
     _startAdaptivePolling();
+  }
+
+  /// Loads the real OTP from the backend. Never shows a placeholder code to the customer,
+  /// because a wrong code would block the rider from completing the delivery.
+  Future<void> _loadOtpIfMissing() async {
+    if (!mounted) return;
+    final provider = context.read<DeliveryProvider>();
+    final otp = await provider.fetchDeliveryOtp(widget.deliveryId);
+    if (mounted && otp != null && otp.isNotEmpty) {
+      setState(() {
+        _loadedOtp = otp;
+      });
+    }
   }
 
   @override
@@ -58,6 +63,10 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
     _pollTimer?.cancel();
     _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
       if (!mounted || _hasNavigatedToCompleted) return;
+      // Pause while the app is in the background (saves battery and data)
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
+      // Retry loading the code if the first attempt failed (e.g. weak network)
+      if (_loadedOtp == null) await _loadOtpIfMissing();
       await _checkRiderStatus(silent: true);
     });
   }
@@ -81,7 +90,7 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
     _hasNavigatedToCompleted = true;
     final provider = context.read<DeliveryProvider>();
     provider.updateActiveStatus(AppConstants.statusCompleted);
-    provider.fetchDeliveries();
+    provider.fetchDeliveries(silent: true);
 
     _showDeliveryCompletedPopup();
   }
@@ -140,9 +149,9 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Waiting for Rider to Verify OTP',
-                style: TextStyle(
+              Text(
+                context.l10n.waitingForRiderToVerifyOtp,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -151,9 +160,9 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 10),
-              const Text(
-                'You cannot complete the delivery yet. Please share your 6-digit OTP code below with the rider. The rider must enter and confirm it in their app to finish the delivery.',
-                style: TextStyle(
+              Text(
+                context.l10n.waitingRiderOtpPrompt,
+                style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
                   height: 1.45,
@@ -174,9 +183,9 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Your Delivery OTP',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF94A3B8)),
+                        Text(
+                          context.l10n.deliveryOtp,
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF94A3B8)),
                         ),
                         Text(
                           otp,
@@ -194,10 +203,10 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: otp));
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('OTP copied to clipboard!'),
+                          SnackBar(
+                            content: Text(context.l10n.otpCopied),
                             backgroundColor: AppColors.primary,
-                            duration: Duration(seconds: 2),
+                            duration: const Duration(seconds: 2),
                           ),
                         );
                       },
@@ -215,7 +224,7 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       onPressed: () => Navigator.pop(dialogCtx),
-                      child: const Text('Dismiss', style: TextStyle(fontWeight: FontWeight.w600)),
+                      child: Text(context.l10n.dismiss, style: const TextStyle(fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -231,7 +240,7 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                         Navigator.pop(dialogCtx);
                         _checkRiderStatus();
                       },
-                      child: const Text('Check Again', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                      child: Text(context.l10n.checkAgain, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],
@@ -279,9 +288,9 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Delivery Completed! 🎉',
-                style: TextStyle(
+              Text(
+                '${context.l10n.orderCompleted} 🎉',
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
@@ -290,9 +299,9 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Your package has been successfully delivered and confirmed by rider. Thank you for choosing Balera!',
-                style: TextStyle(
+              Text(
+                context.l10n.orderCompletedDesc,
+                style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                   height: 1.45,
@@ -314,9 +323,9 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                     Navigator.pop(dialogCtx);
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   },
-                  child: const Text(
-                    'Done',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.done,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -335,14 +344,23 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<DeliveryProvider>();
     final active = provider.activeDelivery;
-    final displayOtp = _loadedOtp ?? provider.currentOtp ?? active?.otpCode ?? '482913';
-    final displayQr = widget.qrCodeToken ?? active?.qrCodeToken ?? 'BALERA-${widget.deliveryId}-$displayOtp';
+    // Only trust the active delivery's data if it is the same delivery shown on this screen.
+    final activeMatches = active != null &&
+        (active.id == widget.deliveryId || active.trackingCode == widget.deliveryId);
+    final activeOtp = activeMatches ? active.otpCode : null;
+    final String? realOtp = _loadedOtp ?? ((activeOtp != null && activeOtp.isNotEmpty) ? activeOtp : null);
+    final bool otpReady = realOtp != null;
+    final String displayOtp = realOtp ?? '------';
+    final activeQr = activeMatches ? active.qrCodeToken : null;
+    final String? realQr = (widget.qrCodeToken != null && widget.qrCodeToken!.isNotEmpty)
+        ? widget.qrCodeToken
+        : ((activeQr != null && activeQr.isNotEmpty) ? activeQr : null);
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
-          'Delivery Verification',
+          context.l10n.deliveryVerification,
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
         ),
         leading: IconButton(
@@ -370,7 +388,7 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                         onTap: () => setState(() => _showOtpInstead = false),
                         borderRadius: BorderRadius.circular(10),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
                           decoration: BoxDecoration(
                             color: !_showOtpInstead ? Colors.white : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
@@ -393,12 +411,17 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                                 color: !_showOtpInstead ? AppColors.primary : AppColors.textSecondary,
                               ),
                               const SizedBox(width: 6),
-                              Text(
-                                'QR Code (Primary)',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: !_showOtpInstead ? AppColors.primary : AppColors.textSecondary,
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    context.l10n.qrCodePrimary,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: !_showOtpInstead ? AppColors.primary : AppColors.textSecondary,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -411,7 +434,7 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                         onTap: () => setState(() => _showOtpInstead = true),
                         borderRadius: BorderRadius.circular(10),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
                           decoration: BoxDecoration(
                             color: _showOtpInstead ? Colors.white : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
@@ -434,12 +457,17 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                                 color: _showOtpInstead ? AppColors.primary : AppColors.textSecondary,
                               ),
                               const SizedBox(width: 6),
-                              Text(
-                                'OTP Code',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: _showOtpInstead ? AppColors.primary : AppColors.textSecondary,
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    context.l10n.otpCode,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: _showOtpInstead ? AppColors.primary : AppColors.textSecondary,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -471,19 +499,37 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                   ),
                   child: Column(
                     children: [
-                      QrImageView(
-                        data: displayQr,
-                        version: QrVersions.auto,
-                        size: 210.0,
-                        eyeStyle: const QrEyeStyle(
-                          eyeShape: QrEyeShape.square,
-                          color: AppColors.primary,
+                      if (realQr != null)
+                        QrImageView(
+                          data: realQr,
+                          version: QrVersions.auto,
+                          size: 210.0,
+                          eyeStyle: const QrEyeStyle(
+                            eyeShape: QrEyeShape.square,
+                            color: AppColors.primary,
+                          ),
+                          dataModuleStyle: const QrDataModuleStyle(
+                            dataModuleShape: QrDataModuleShape.square,
+                            color: Color(0xFF0F172A),
+                          ),
+                        )
+                      else
+                        // No QR token from the backend: don't show a fake QR the rider can't verify
+                        SizedBox(
+                          width: 210,
+                          height: 210,
+                          child: Center(
+                            child: Text(
+                              context.l10n.t('otpLoading'),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
                         ),
-                        dataModuleStyle: const QrDataModuleStyle(
-                          dataModuleShape: QrDataModuleShape.square,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
                       const SizedBox(height: 12),
                       Text(
                         'Delivery #${widget.deliveryId}',
@@ -499,10 +545,10 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
 
                 const SizedBox(height: 20),
 
-                const Text(
-                  'Show this QR code to the rider\nto scan and confirm package delivery.',
+                Text(
+                  context.l10n.t('qrScanInstruction'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
                     height: 1.4,
@@ -513,9 +559,9 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
 
                 TextButton.icon(
                   icon: const Icon(Icons.key_rounded, size: 18, color: AppColors.primary),
-                  label: const Text(
-                    'Rider camera not working? Use OTP code instead',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  label: Text(
+                    context.l10n.t('otpUseAlternative'),
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary),
                   ),
                   onPressed: () => setState(() => _showOtpInstead = true),
                 ),
@@ -537,9 +583,9 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
 
                 const SizedBox(height: 16),
 
-                const Text(
-                  'One-Time Verification Password (OTP)',
-                  style: TextStyle(
+                Text(
+                  context.l10n.deliveryOtp,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
@@ -556,24 +602,35 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: const Color(0xFFBFDBFE)),
                   ),
-                  child: Text(
-                    displayOtp,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.primary,
-                      letterSpacing: 8,
-                    ),
+                  child: Column(
+                    children: [
+                      Text(
+                        displayOtp,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 34,
+                          fontWeight: FontWeight.w900,
+                          color: otpReady ? AppColors.primary : AppColors.textSecondary,
+                          letterSpacing: 8,
+                        ),
+                      ),
+                      if (!otpReady) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          context.l10n.t('otpLoading'),
+                          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
 
                 const SizedBox(height: 18),
 
-                const Text(
-                  'Tell this 6-digit code to the rider\nafter you have received your package.',
+                Text(
+                  context.l10n.t('otpTellRiderInstruction'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 13.5,
                     color: AppColors.textSecondary,
                     height: 1.4,
@@ -584,9 +641,9 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
 
                 TextButton.icon(
                   icon: const Icon(Icons.qr_code_2_rounded, size: 18, color: AppColors.primary),
-                  label: const Text(
-                    'Switch back to QR Code display',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  label: Text(
+                    context.l10n.showQrCode,
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary),
                   ),
                   onPressed: () => setState(() => _showOtpInstead = false),
                 ),
@@ -603,10 +660,10 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0xFFFECACA)),
                 ),
-                child: const Text(
-                  'Do not verify before physically receiving and inspecting your package.',
+                child: Text(
+                  context.l10n.inspectionWarning,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFFDC2626),
@@ -618,7 +675,7 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
 
               // Primary Action: Confirm Handover & Complete Delivery
               CustomButton(
-                text: 'Package Received - Done',
+                text: context.l10n.packageReceivedDone,
                 isLoading: _isCheckingCompletion,
                 onPressed: () => _handleCompleteButtonClick(displayOtp),
               ),
@@ -627,15 +684,22 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
 
               // Copy OTP Button
               CustomButton(
-                text: 'Copy OTP Code',
+                text: context.l10n.copyOtpCode,
                 type: ButtonType.outlined,
                 onPressed: () {
+                  if (!otpReady) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(context.l10n.t('otpNotReady'))),
+                    );
+                    _loadOtpIfMissing();
+                    return;
+                  }
                   Clipboard.setData(ClipboardData(text: displayOtp));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('OTP copied to clipboard!'),
+                    SnackBar(
+                      content: Text(context.l10n.otpCopied),
                       backgroundColor: AppColors.success,
-                      duration: Duration(seconds: 2),
+                      duration: const Duration(seconds: 2),
                     ),
                   );
                 },

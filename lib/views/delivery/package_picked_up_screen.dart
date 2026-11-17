@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import 'rider_arrived_screen.dart';
 
@@ -47,18 +48,18 @@ class PackagePickedUpScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              const Text(
-                'Package Picked Up',
-                style: TextStyle(
+              Text(
+                context.l10n.pickedUp,
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Your item has been collected\nand is on the way.',
-                style: TextStyle(
+              Text(
+                context.l10n.t('statusOnTheWay'),
+                style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                   height: 1.4,
@@ -73,15 +74,15 @@ class PackagePickedUpScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 28.0),
                 child: Column(
                   children: [
-                    _buildTimelineRow('Request Received', isDone: true, isCurrent: false),
+                    _buildTimelineRow(context.l10n.orderPlaced, isDone: true, isCurrent: false),
                     _buildTimelineLine(isPassed: true),
-                    _buildTimelineRow('Rider Assigned', isDone: true, isCurrent: false),
+                    _buildTimelineRow(context.l10n.riderAssigned, isDone: true, isCurrent: false),
                     _buildTimelineLine(isPassed: true),
-                    _buildTimelineRow('Picked Up', isDone: true, isCurrent: true),
+                    _buildTimelineRow(context.l10n.pickedUp, isDone: true, isCurrent: true),
                     _buildTimelineLine(isPassed: false),
-                    _buildTimelineRow('On The Way', isDone: false, isCurrent: false),
+                    _buildTimelineRow(context.l10n.statusOnTheWay, isDone: false, isCurrent: false),
                     _buildTimelineLine(isPassed: false),
-                    _buildTimelineRow('Delivered', isDone: false, isCurrent: false),
+                    _buildTimelineRow(context.l10n.statusDelivered, isDone: false, isCurrent: false),
                   ],
                 ),
               ),
@@ -90,7 +91,7 @@ class PackagePickedUpScreen extends StatelessWidget {
 
               // Next: Rider Arrived Button
               CustomButton(
-                text: 'Next: Rider Arrived',
+                text: context.l10n.riderHasArrived,
                 onPressed: () {
                   Navigator.push(
                     context,

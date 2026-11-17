@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import 'delivery_otp_screen.dart';
 
@@ -63,21 +64,22 @@ class RiderArrivedScreen extends StatelessWidget {
 
               const SizedBox(height: 32),
 
-              const Text(
-                'Your Rider Has Arrived',
-                style: TextStyle(
+              Text(
+                context.l10n.riderHasArrived,
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'The rider has arrived at the destination.',
-                style: TextStyle(
+              Text(
+                context.l10n.riderArrivedSub,
+                style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
+                textAlign: TextAlign.center,
               ),
 
               const SizedBox(height: 36),
@@ -90,9 +92,9 @@ class RiderArrivedScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: const Color(0xFFBFDBFE)),
                 ),
-                child: const Text(
-                  'After receiving your package, provide the delivery OTP to the rider to confirm delivery.',
-                  style: TextStyle(
+                child: Text(
+                  context.l10n.otpInstruction,
+                  style: const TextStyle(
                     fontSize: 13,
                     color: Color(0xFF1E40AF),
                     height: 1.4,
@@ -106,7 +108,7 @@ class RiderArrivedScreen extends StatelessWidget {
 
               // View Delivery OTP Button
               CustomButton(
-                text: 'View Delivery OTP',
+                text: context.l10n.viewOtp,
                 onPressed: () {
                   Navigator.push(
                     context,

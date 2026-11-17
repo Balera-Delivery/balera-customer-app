@@ -70,6 +70,26 @@ class StorageService {
     return prefs.getInt(AppConstants.keyLastNavIndex) ?? 0;
   }
 
+  // Language Preference
+  static Future<bool> saveLanguage(String languageCode) async {
+    return await prefs.setString(AppConstants.keyLanguage, languageCode);
+  }
+
+  static String? getLanguage() {
+    return prefs.getString(AppConstants.keyLanguage);
+  }
+
+  // Restaurant & food catalog cache (shown instantly on the next app launch)
+  static const String _keyCatalog = 'cached_restaurant_catalog_v1';
+
+  static Future<bool> saveCatalog(String json) async {
+    return await prefs.setString(_keyCatalog, json);
+  }
+
+  static String? getCatalog() {
+    return prefs.getString(_keyCatalog);
+  }
+
   // Clear All on Logout
   static Future<void> clearSession() async {
     await removeToken();

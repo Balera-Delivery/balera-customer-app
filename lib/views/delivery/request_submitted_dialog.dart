@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import '../main/main_navigation_screen.dart';
 import 'delivery_tracking_screen.dart';
@@ -33,6 +34,7 @@ class RequestSubmittedDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final displayCode = (trackingCode != null && trackingCode!.isNotEmpty)
         ? trackingCode!
         : deliveryId;
@@ -117,9 +119,9 @@ class RequestSubmittedDialog extends StatelessWidget {
               const SizedBox(height: 18),
 
               // Title
-              const Text(
-                'Request Submitted!',
-                style: TextStyle(
+              Text(
+                l10n.requestSubmitted,
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
@@ -128,10 +130,10 @@ class RequestSubmittedDialog extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Your delivery request has been sent to our dispatch team.',
+              Text(
+                l10n.requestSubmittedSub,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 13.5,
                   color: AppColors.textSecondary,
                   height: 1.35,
@@ -151,9 +153,9 @@ class RequestSubmittedDialog extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    const Text(
-                      'Tracking Code / Delivery ID',
-                      style: TextStyle(
+                    Text(
+                      l10n.trackingCodeOrId,
+                      style: const TextStyle(
                         fontSize: 11.5,
                         color: Color(0xFF64748B),
                         fontWeight: FontWeight.w600,
@@ -179,13 +181,13 @@ class RequestSubmittedDialog extends StatelessWidget {
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
-                          tooltip: 'Copy Tracking Code',
+                          tooltip: l10n.copyTrackingCode,
                           onPressed: () {
                             Clipboard.setData(ClipboardData(text: displayCode));
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Tracking code copied to clipboard!'),
-                                duration: Duration(seconds: 2),
+                              SnackBar(
+                                content: Text(l10n.trackingCodeCopied),
+                                duration: const Duration(seconds: 2),
                                 backgroundColor: AppColors.primary,
                               ),
                             );
@@ -201,17 +203,21 @@ class RequestSubmittedDialog extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: const Color(0xFFFDE68A)),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.hourglass_top_rounded, size: 13, color: Color(0xFFD97706)),
-                          SizedBox(width: 5),
-                          Text(
-                            'Waiting for Rider Assignment',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFFD97706),
+                          const Icon(Icons.hourglass_top_rounded, size: 13, color: Color(0xFFD97706)),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              l10n.waitingForRiderAssignment,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFD97706),
+                              ),
                             ),
                           ),
                         ],
@@ -223,10 +229,10 @@ class RequestSubmittedDialog extends StatelessWidget {
 
               const SizedBox(height: 14),
 
-              const Text(
-                'Please wait while the admin assigns an available rider. You can track assignment status or return home.',
+              Text(
+                l10n.waitingRiderAssignmentDesc,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12.5,
                   color: Color(0xFF64748B),
                   height: 1.4,
@@ -237,7 +243,7 @@ class RequestSubmittedDialog extends StatelessWidget {
 
               // Track Status Button
               CustomButton(
-                text: 'Track Delivery Status',
+                text: l10n.trackDeliveryStatus,
                 onPressed: () {
                   Navigator.pop(context);
                   Navigator.pushReplacement(
@@ -255,7 +261,7 @@ class RequestSubmittedDialog extends StatelessWidget {
 
               // Back to Home Button
               CustomButton(
-                text: 'Back to Home',
+                text: l10n.backToHome,
                 type: ButtonType.outlined,
                 onPressed: () {
                   Navigator.pop(context);

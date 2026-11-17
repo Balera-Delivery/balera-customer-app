@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/notification_model.dart';
 import '../services/notification_service.dart';
+import '../services/storage_service.dart';
 
 class NotificationProvider extends ChangeNotifier {
   final NotificationService _service = NotificationService();
@@ -19,10 +20,20 @@ class NotificationProvider extends ChangeNotifier {
   int get unreadCount => _notifications.where((n) => !n.isRead).length;
 
   NotificationProvider() {
-    fetchNotifications();
+    // Only load at startup when logged in (otherwise the request just fails with 401).
+    final token = StorageService.getToken();
+    if (token != null && token.isNotEmpty) fetchNotifications();
   }
 
-  Future<void> fetchNotifications({int page = 1, int limit = 20}) async {
+  Future<void>? _inFlight;
+
+  /// Loads notifications. Calls made while a request is already running share that request,
+  /// so screens opening at the same time don't trigger duplicate downloads.
+  Future<void> fetchNotifications({int page = 1, int limit = 20}) {
+    return _inFlight ??= _fetchNotifications(page: page, limit: limit).whenComplete(() => _inFlight = null);
+  }
+
+  Future<void> _fetchNotifications({int page = 1, int limit = 20}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();

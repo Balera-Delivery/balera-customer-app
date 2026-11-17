@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../models/delivery_model.dart';
@@ -130,7 +131,6 @@ class _WaitingForRiderScreenState extends State<WaitingForRiderScreen> {
       }
     } catch (_) {
       // Silent retry in background
-    }
     } finally {
       if (mounted) {
         setState(() {
@@ -144,12 +144,12 @@ class _WaitingForRiderScreenState extends State<WaitingForRiderScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel Request?'),
-        content: const Text('Are you sure you want to cancel this delivery request?'),
+        title: Text(context.l10n.cancelConfirmTitle),
+        content: Text(context.l10n.cancelConfirmMsg),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('No, Keep Waiting'),
+            child: Text(context.l10n.keepDelivery),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
@@ -163,8 +163,8 @@ class _WaitingForRiderScreenState extends State<WaitingForRiderScreen> {
               if (mounted) {
                 if (success) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Delivery request cancelled.'),
+                    SnackBar(
+                      content: Text(context.l10n.deliveryCancelled),
                       backgroundColor: AppColors.success,
                     ),
                   );
@@ -175,15 +175,15 @@ class _WaitingForRiderScreenState extends State<WaitingForRiderScreen> {
                   );
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Failed to cancel delivery request.'),
+                    SnackBar(
+                      content: Text(context.l10n.cancelFailed),
                       backgroundColor: AppColors.error,
                     ),
                   );
                 }
               }
             },
-            child: const Text('Yes, Cancel', style: TextStyle(color: Colors.white)),
+            child: Text(context.l10n.yesCancel, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -254,20 +254,20 @@ class _WaitingForRiderScreenState extends State<WaitingForRiderScreen> {
 
               const SizedBox(height: 20),
 
-              const Text(
-                'Waiting for Rider Assignment',
+              Text(
+                context.l10n.waitingForRiderAssignment,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Your request has been submitted. The admin dispatch team is currently reviewing and assigning an available rider.',
+              Text(
+                context.l10n.waitingRiderAssignmentDesc,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
                   height: 1.4,

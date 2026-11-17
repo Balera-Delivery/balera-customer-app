@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_text_field.dart';
@@ -33,10 +33,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Reset Password'),
+        title: Text(l10n.t('resetPassword')),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
       body: SafeArea(
         child: Padding(
@@ -59,9 +65,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const Text(
-                        'Request Sent',
-                        style: TextStyle(
+                      Text(
+                        l10n.t('requestSent'),
+                        style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -79,7 +85,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ),
                       const SizedBox(height: 32),
                       CustomButton(
-                        text: 'Back to Sign In',
+                        text: l10n.t('backToSignIn'),
                         onPressed: () {
                           Navigator.pop(context);
                         },
@@ -92,18 +98,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Forgot Your Password?',
-                        style: TextStyle(
+                      Text(
+                        l10n.t('forgotYourPassword'),
+                        style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Enter your registered phone number and we will help you recover access to your account.',
-                        style: TextStyle(
+                      Text(
+                        l10n.t('forgotPasswordPrompt'),
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppColors.textSecondary,
                           height: 1.4,
@@ -111,8 +117,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ),
                       const SizedBox(height: 32),
                       CustomTextField(
-                        label: AppStrings.phoneNumber,
-                        hint: 'e.g. 0911223344',
+                        label: l10n.phoneNumber,
+                        hint: l10n.enterPhoneNumber,
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
                         prefixIcon: const Icon(Icons.phone_outlined, color: AppColors.textMuted),
@@ -120,7 +126,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ),
                       const SizedBox(height: 28),
                       CustomButton(
-                        text: 'Send Reset Link',
+                        text: l10n.continueText,
                         onPressed: _handleSubmit,
                       ),
                     ],

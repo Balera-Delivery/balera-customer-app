@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
@@ -17,15 +18,17 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
-        title: const Text(
-          'Notification Settings',
-          style: TextStyle(
+        title: Text(
+          l10n.notificationSettings,
+          style: const TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 17,
             color: Color(0xFF0F172A),
@@ -46,14 +49,14 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
           children: [
             // Section 1: Order & Delivery Tracking
-            _buildSectionHeader('ORDER & DISPATCH ALERTS'),
+            _buildSectionHeader(context.l10n.t('orderDispatchAlerts')),
             _buildCardGroup([
               _buildSettingTile(
                 icon: Icons.local_shipping_outlined,
                 iconColor: AppColors.primary,
                 iconBg: const Color(0xFFEFF6FF),
-                title: 'Delivery Status Updates',
-                subtitle: 'Real-time alerts when your order status changes (Picked up, On the way)',
+                title: l10n.t('deliveryStatusUpdates'),
+                subtitle: l10n.t('deliveryStatusUpdatesDesc'),
                 value: _deliveryUpdates,
                 onChanged: (val) => setState(() => _deliveryUpdates = val),
               ),
@@ -62,8 +65,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 icon: Icons.two_wheeler_rounded,
                 iconColor: const Color(0xFF16A34A),
                 iconBg: const Color(0xFFDCFCE7),
-                title: 'Rider Arrival Alerts',
-                subtitle: 'Immediate alert and OTP reminder when rider arrives at your doorstep',
+                title: l10n.t('riderArrivalAlerts'),
+                subtitle: l10n.t('riderArrivalAlertsDesc'),
                 value: _riderArrival,
                 onChanged: (val) => setState(() => _riderArrival = val),
               ),
@@ -72,8 +75,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 icon: Icons.sms_outlined,
                 iconColor: const Color(0xFF0284C7),
                 iconBg: const Color(0xFFE0F2FE),
-                title: 'SMS Backup Notifications',
-                subtitle: 'Receive delivery updates and OTP via SMS if app is closed or offline',
+                title: l10n.t('smsBackupNotifications'),
+                subtitle: l10n.t('smsBackupDesc'),
                 value: _smsUpdates,
                 onChanged: (val) => setState(() => _smsUpdates = val),
               ),
@@ -82,14 +85,14 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             const SizedBox(height: 24),
 
             // Section 2: Sound & Vibration
-            _buildSectionHeader('DEVICE & SOUND PREFERENCES'),
+            _buildSectionHeader(context.l10n.t('deviceSoundPreferences')),
             _buildCardGroup([
               _buildSettingTile(
                 icon: Icons.volume_up_outlined,
                 iconColor: const Color(0xFFD97706),
                 iconBg: const Color(0xFFFEF3C7),
-                title: 'Alert Sounds & Vibration',
-                subtitle: 'Play distinctive audio tones for critical order arrival and OTP alerts',
+                title: l10n.t('alertSoundsVibration'),
+                subtitle: l10n.t('alertSoundsDesc'),
                 value: _soundEnabled,
                 onChanged: (val) => setState(() => _soundEnabled = val),
               ),
@@ -98,14 +101,14 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             const SizedBox(height: 24),
 
             // Section 3: Promotions & Marketing
-            _buildSectionHeader('SPECIAL OFFERS & ANNOUNCEMENTS'),
+            _buildSectionHeader(context.l10n.t('offersAnnouncements')),
             _buildCardGroup([
               _buildSettingTile(
                 icon: Icons.local_offer_outlined,
                 iconColor: const Color(0xFF9333EA),
                 iconBg: const Color(0xFFF3E8FF),
-                title: 'Discounts & Promotions',
-                subtitle: 'Exclusive restaurant coupons, holiday offers, and seasonal discounts',
+                title: l10n.t('discountsPromotions'),
+                subtitle: l10n.t('discountsPromotionsDesc'),
                 value: _promotions,
                 onChanged: (val) => setState(() => _promotions = val),
               ),
@@ -133,9 +136,9 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     child: const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.primary),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Settings are saved automatically. You can also customize system permissions directly in Android App Settings.',
+                      context.l10n.t('settingsSavedAutomatically'),
                       style: TextStyle(
                         fontSize: 12,
                         color: Color(0xFF64748B),

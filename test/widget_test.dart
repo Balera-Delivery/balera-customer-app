@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +17,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(BalerraCustomerApp), findsOneWidget);
     expect(find.text('Get Started'), findsOneWidget);
+
+    // Unmount and let the splash/network timers finish so none are left pending.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 30));
   });
 
   test('AuthProvider initializes with authenticated status when token is present', () async {
