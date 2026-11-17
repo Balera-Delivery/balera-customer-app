@@ -23,7 +23,8 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<DeliveryProvider>().fetchDeliveries();
+      // Silent: this tab is built at app start alongside Home; skipped if Home's load is already running.
+      context.read<DeliveryProvider>().fetchDeliveries(silent: true);
     });
   }
 
@@ -290,7 +291,7 @@ class _DeliveryHistoryScreenState extends State<DeliveryHistoryScreen> {
     // Formatted date and time
     final dateStr = item.createdAt != null
         ? Formatters.date(item.createdAt)
-        : 'Nov 04, 2026';
+        : '—';
     final timeStr = item.createdAt != null
         ? Formatters.time(item.createdAt)
         : '08:30 AM';

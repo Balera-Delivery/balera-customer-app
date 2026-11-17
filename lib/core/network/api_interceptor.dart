@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
 import 'package:dio/dio.dart';
 import '../constants/api_endpoints.dart';
 import '../../services/storage_service.dart';
@@ -31,8 +31,10 @@ class ApiInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    // Automatic Android host fallback (127.0.0.1 <-> 10.0.2.2) on connection error
-    if (err.type == DioExceptionType.connectionError && !kIsWeb) {
+    // Automatic Android host fallback (127.0.0.1 <-> 10.0.2.2) on connection error.
+    // Development only: a release build talks to a real server, and retrying a second local
+    // address there would only make the user wait longer before seeing the error.
+    if (kDebugMode && err.type == DioExceptionType.connectionError && !kIsWeb) {
       try {
         final uri = err.requestOptions.uri;
         final alreadyRetried = err.requestOptions.extra['retried_fallback'] == true;

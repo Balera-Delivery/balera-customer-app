@@ -55,11 +55,12 @@ class _SplashScreenState extends State<SplashScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<SplashPageItem> _pages = const [
+  // Getter (not a field) so the slides read translations from context when the screen builds.
+  List<SplashPageItem> get _pages => [
     SplashPageItem(
-      title: 'Fast & Smart Delivery',
+      title: context.l10n.t('onboardTitle1'),
       description:
-          'Send and receive packages anywhere across Bale quickly, reliably, and with complete peace of mind.',
+          context.l10n.t('onboardDesc1'),
       imagePath: 'assets/logo/balera_logo.png',
       isLogo: true,
       badges: [
@@ -94,9 +95,9 @@ class _SplashScreenState extends State<SplashScreen> {
       ],
     ),
     SplashPageItem(
-      title: 'Real-Time Tracking',
+      title: context.l10n.t('onboardTitle2'),
       description:
-          'Track your assigned rider live on the map from pickup to your doorstep with guaranteed prompt arrival.',
+          context.l10n.t('onboardDesc2'),
       imagePath: 'assets/images/rider_delivery.jpg',
       isLogo: false,
       badges: [
@@ -131,9 +132,9 @@ class _SplashScreenState extends State<SplashScreen> {
       ],
     ),
     SplashPageItem(
-      title: 'Secure OTP Handover',
+      title: context.l10n.t('onboardTitle3'),
       description:
-          'Direct rider communication and instant OTP verification for a 100% safe, verified doorstep delivery.',
+          context.l10n.t('onboardDesc3'),
       imagePath: 'assets/images/delivery_handover.jpg',
       isLogo: false,
       badges: [

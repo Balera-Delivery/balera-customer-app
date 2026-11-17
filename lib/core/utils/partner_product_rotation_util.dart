@@ -1,3 +1,4 @@
+import 'dart:math';
 import '../../models/food_item_model.dart';
 import '../../models/restaurant_model.dart';
 
@@ -19,10 +20,15 @@ class PartnerProductRotationUtil {
   /// or raw catalog).
   /// [restaurants]: List of partner restaurants to determine active partner status and attributes.
   /// [dateOverride]: Optional reference date for deterministic daily rotation (defaults to now).
+  /// [sessionSeed]: When given, the partner order AND the dish order inside each partner are
+  /// shuffled with this seed. The app passes a new random seed on every launch, so customers
+  /// see a fresh mix of hotels and dishes each time they open the app, while the order stays
+  /// stable during that session (no jumping while scrolling). Fair interleaving still applies.
   static List<FoodItemModel> rotateProducts({
     required List<FoodItemModel> foods,
     required List<RestaurantModel> restaurants,
     DateTime? dateOverride,
+    int? sessionSeed,
   }) {
     if (foods.isEmpty) return const [];
 
@@ -100,6 +106,16 @@ class PartnerProductRotationUtil {
         if (idComp != 0) return idComp;
         return a.name.compareTo(b.name);
       });
+    }
+
+    // 4b. Per-session shuffle: new random hotel order and dish order on every app launch.
+    // Shuffling starts from the sorted order above, so the same seed always gives the same result.
+    if (sessionSeed != null) {
+      final random = Random(sessionSeed);
+      rotatedPartnerIds.shuffle(random);
+      for (final pid in rotatedPartnerIds) {
+        partnerQueues[pid]!.shuffle(random);
+      }
     }
 
     // 5. Fair Round-Robin Interleaving

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/legal/legal_content.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/language_selector_sheet.dart';
 import '../../providers/auth_provider.dart';
@@ -9,8 +10,10 @@ import '../../providers/language_provider.dart';
 import '../splash/splash_screen.dart';
 import 'about_us_screen.dart';
 import 'change_password_screen.dart';
+import 'delete_account_screen.dart';
 import 'edit_profile_screen.dart';
 import 'help_support_screen.dart';
+import 'legal_document_screen.dart';
 import 'notification_settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -137,7 +140,32 @@ class ProfileScreen extends StatelessWidget {
 
                     const SizedBox(height: 24),
 
-                    // Group 3: Logout Card
+                    // Group 3: Legal Card
+                    _buildSectionTitle(l10n.t('legal')),
+                    const SizedBox(height: 8),
+                    _buildCardContainer([
+                      _buildCardMenuItem(
+                        icon: Icons.shield_outlined,
+                        iconColor: const Color(0xFF0F766E),
+                        iconBg: const Color(0xFFCCFBF1),
+                        title: l10n.privacyPolicy,
+                        subtitle: l10n.t('privacyPolicySub'),
+                        onTap: () => LegalDocumentScreen.open(context, LegalDocumentType.privacyPolicy),
+                      ),
+                      const Divider(height: 1, color: Color(0xFFF1F5F9), indent: 72),
+                      _buildCardMenuItem(
+                        icon: Icons.description_outlined,
+                        iconColor: const Color(0xFF475569),
+                        iconBg: const Color(0xFFF1F5F9),
+                        title: l10n.termsOfService,
+                        subtitle: l10n.t('termsOfServiceSub'),
+                        onTap: () => LegalDocumentScreen.open(context, LegalDocumentType.termsOfService),
+                      ),
+                    ]),
+
+                    const SizedBox(height: 24),
+
+                    // Group 4: Logout Card
                     _buildCardContainer([
                       InkWell(
                         onTap: () => _confirmLogout(context, authProvider),
@@ -194,7 +222,23 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ]),
 
-                    const SizedBox(height: 28),
+                    // Delete account: quiet, below Logout (Google Play account-deletion requirement)
+                    SizedBox(height: 10),
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const DeleteAccountScreen()),
+                        ),
+                        icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFB91C1C)),
+                        label: Text(
+                          l10n.t('deleteAccount'),
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFB91C1C)),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
 
                     // App Version Footer
                     Center(

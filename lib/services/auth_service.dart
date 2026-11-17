@@ -104,6 +104,21 @@ class AuthService {
   }
 
   // Change Password (PUT /api/v1/auth/change-password)
+  /// Permanently deletes the customer's account (password required).
+  Future<ApiResponse<void>> deleteAccount({required String password}) async {
+    try {
+      final response = await _client.dio.post(
+        ApiEndpoints.deleteAccount,
+        data: {'password': password},
+      );
+      return ApiResponse.fromJson(response.data as Map<String, dynamic>, null);
+    } on DioException catch (e) {
+      return ApiResponse.error(ApiClient.handleDioError(e));
+    } catch (e) {
+      return ApiResponse.error(e.toString());
+    }
+  }
+
   Future<ApiResponse<void>> changePassword({
     required String currentPassword,
     required String newPassword,

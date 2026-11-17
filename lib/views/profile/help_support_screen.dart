@@ -73,16 +73,16 @@ class HelpSupportScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _buildFaqTile(
-              'How does OTP verification work?',
+              context.l10n.t('faqOtpQ'),
               'When the rider arrives at your delivery destination, you or the recipient must provide the 4-digit OTP shown on your live tracking screen to verify package delivery.',
             ),
             _buildFaqTile(
-              'How is my rider assigned?',
-              'After you submit a delivery request, the dispatcher assigns the nearest available Online rider to fulfill your request.',
+              context.l10n.t('faqRiderQ'),
+              context.l10n.t('faqRiderA'),
             ),
             _buildFaqTile(
-              'Can I cancel an ongoing request?',
-              'You can cancel requests while they are in the Pending or Assigned state before the item has been picked up.',
+              context.l10n.t('faqCancelQ'),
+              context.l10n.t('faqCancelA'),
             ),
           ],
         ),

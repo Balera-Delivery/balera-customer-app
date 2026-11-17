@@ -96,6 +96,7 @@ class DeliveryModel {
   final String? paymentMethod;
   final String? paymentStatus;
   final String? receiptUrl;
+  final double? totalAmount;
 
   double? get pickupLatitude => pickupLat;
   double? get pickupLongitude => pickupLng;
@@ -128,7 +129,44 @@ class DeliveryModel {
     this.paymentMethod,
     this.paymentStatus,
     this.receiptUrl,
+    this.totalAmount,
   });
+
+  /// Returns a copy with only the given fields changed; every other field is preserved.
+  DeliveryModel copyWith({
+    String? status,
+    String? cancellationReason,
+    DateTime? updatedAt,
+  }) {
+    return DeliveryModel(
+      id: id,
+      trackingCode: trackingCode,
+      customerId: customerId,
+      riderId: riderId,
+      rider: rider,
+      pickupLocation: pickupLocation,
+      destination: destination,
+      itemType: itemType,
+      itemDescription: itemDescription,
+      receiverName: receiverName,
+      receiverPhone: receiverPhone,
+      instructions: instructions,
+      status: status ?? this.status,
+      otpCode: otpCode,
+      qrCodeToken: qrCodeToken,
+      cancellationReason: cancellationReason ?? this.cancellationReason,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      pickupLat: pickupLat,
+      pickupLng: pickupLng,
+      destinationLat: destinationLat,
+      destinationLng: destinationLng,
+      paymentMethod: paymentMethod,
+      paymentStatus: paymentStatus,
+      receiptUrl: receiptUrl,
+      totalAmount: totalAmount,
+    );
+  }
 
   factory DeliveryModel.fromJson(Map<String, dynamic> json) {
     // If wrapped in { delivery: { ... } }, unwrap
@@ -176,6 +214,9 @@ class DeliveryModel {
       paymentMethod: data['paymentMethod'] as String? ?? (data['order']?['paymentMethod'] as String?),
       paymentStatus: data['paymentStatus'] as String? ?? (data['order']?['paymentStatus'] as String?),
       receiptUrl: data['receiptUrl'] as String? ?? (data['order']?['receiptUrl'] as String?),
+      // Server-calculated total the customer paid (new orders); older orders fall back to the order total.
+      totalAmount: (data['totalAmount'] as num? ?? (data['order'] is Map ? data['order']['totalAmount'] as num? : null))
+          ?.toDouble(),
     );
   }
 

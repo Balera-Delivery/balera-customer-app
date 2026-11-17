@@ -34,12 +34,16 @@ class _DestinationLocationScreenState extends State<DestinationLocationScreen> {
 
   void _useCurrentLocation() async {
     final locProvider = context.read<LocationProvider>();
+    final unavailableMessage = context.l10n.t('gpsUnavailable');
     await locProvider.fetchCurrentLocation();
-    if (locProvider.currentAddress != null && mounted) {
+    if (!mounted) return;
+    if (locProvider.currentAddress != null) {
       setState(() {
         _selectedAddress = locProvider.currentAddress!;
         _searchController.text = _selectedAddress;
       });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(unavailableMessage)));
     }
   }
 

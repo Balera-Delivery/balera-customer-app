@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/app_localizations.dart';
-import '../../core/utils/partner_product_rotation_util.dart';
+import '../../core/widgets/app_network_image.dart';
 import '../../core/widgets/language_selector_sheet.dart';
 import '../../models/delivery_model.dart';
 import '../../models/food_item_model.dart';
@@ -28,8 +28,13 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Timer? _refreshTimer;
+  Timer? _searchDebounce;
+
+  // Cached result of filtering the (already rotated) dish feed; rebuilt only when inputs change.
+  List<FoodItemModel> _visibleFoodsCache = const [];
+  String? _visibleFoodsKey;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   String _selectedCategoryFilter = 'All';
@@ -49,31 +54,62 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _searchController.addListener(() {
+      // Debounce: filter 300 ms after the user stops typing (no lag on every keystroke).
       final text = _searchController.text.trim();
-      if (text != _searchQuery) {
-        setState(() {
-          _searchQuery = text;
-        });
+      _searchDebounce?.cancel();
+      if (text.isEmpty) {
+        // Clearing the search applies immediately
+        if (_searchQuery.isNotEmpty) setState(() => _searchQuery = '');
+        return;
       }
+      _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+        if (mounted && text != _searchQuery) {
+          setState(() => _searchQuery = text);
+        }
+      });
     });
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<DeliveryProvider>().fetchDeliveries();
       context.read<NotificationProvider>().fetchNotifications();
-      context.read<RestaurantProvider>().fetchRestaurants();
-      context.read<RestaurantProvider>().fetchFoods();
+      // Restaurants & foods are already loaded by RestaurantProvider on startup (no duplicate requests).
       _fetchActivePromotion();
     });
-    _refreshTimer = Timer.periodic(const Duration(seconds: 8), (_) {
-      if (mounted) {
-        context.read<DeliveryProvider>().fetchDeliveries();
-      }
-    });
+    _refreshTimer = Timer.periodic(_autoRefreshInterval, (_) => _autoRefresh());
+  }
+
+  /// How often the order status refreshes while an order is in progress.
+  static const Duration _autoRefreshInterval = Duration(seconds: 15);
+
+  /// Background refresh: only while the app is in the foreground, this tab is visible,
+  /// no other screen is on top (e.g. tracking, which has its own refresh), and an order is active.
+  void _autoRefresh() {
+    if (!mounted) return;
+    final appInForeground = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    final tabVisible = TickerMode.of(context);
+    final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+    final provider = context.read<DeliveryProvider>();
+    // Keep refreshing while an order is moving or the rider is waiting for the code.
+    final needsRefresh = provider.hasOngoingDelivery || provider.awaitingHandoverDelivery != null;
+    if (appInForeground && tabVisible && onTop && needsRefresh) {
+      provider.fetchDeliveries(silent: true);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Coming back to the app: show the latest status right away instead of waiting for the timer.
+    if (state == AppLifecycleState.resumed && mounted) {
+      context.read<DeliveryProvider>().fetchDeliveries(silent: true);
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _searchController.dispose();
     _refreshTimer?.cancel();
+    _searchDebounce?.cancel();
     super.dispose();
   }
 
@@ -106,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
     if (context.mounted) {
-      context.read<DeliveryProvider>().fetchDeliveries();
+      context.read<DeliveryProvider>().fetchDeliveries(silent: true);
     }
   }
 
@@ -247,11 +283,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final hasActiveDelivery = activeDelivery != null && AppConstants.isOngoing(activeDelivery.status);
 
-    final isArrived = hasActiveDelivery &&
-        (activeDelivery.status == AppConstants.statusArrivedAtPickup ||
-            activeDelivery.status == 'ARRIVED' ||
-            activeDelivery.status == AppConstants.statusPickedUp ||
-            activeDelivery.status == AppConstants.statusOnTheWay);
+    // "Rider has arrived" (with the handover code) only when the rider is at the drop-off.
+    final arrivedDelivery = deliveryProvider.awaitingHandoverDelivery;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -291,35 +324,49 @@ class _HomeScreenState extends State<HomeScreen> {
                         _fetchActivePromotion(),
                       ]);
                     },
-                    child: SingleChildScrollView(
+                    // CustomScrollView so the dish grid below builds lazily (same layout & spacing as before).
+                    child: CustomScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(18.0, 14.0, 18.0, 110.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Retained Special Promotional Voucher Banner
-                          _buildPromoBannerCard(context),
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(18.0, 14.0, 18.0, 0),
+                          sliver: SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Services always come first, right under the blue header
+                                _buildServicesSection(context),
+                                const SizedBox(height: 18),
 
-                          // Active Ongoing Order Tracker Card (if active order exists)
-                          if (hasActiveDelivery) ...[
-                            _buildActiveOngoingTrackerCard(context, activeDelivery),
-                            const SizedBox(height: 18),
-                          ],
+                                // Retained Special Promotional Voucher Banner
+                                _buildPromoBannerCard(context),
 
-                          // OTP Verification Box if Rider has Arrived
-                          if (isArrived) ...[
-                            _buildRiderArrivedOtpBox(context, activeDelivery),
-                            const SizedBox(height: 18),
-                          ],
+                                // Active Ongoing Order Tracker Card (if active order exists)
+                                if (hasActiveDelivery) ...[
+                                  _buildActiveOngoingTrackerCard(context, activeDelivery),
+                                  const SizedBox(height: 18),
+                                ],
 
-                          // Services Section (6 colorful rounded cards matching screenshot)
-                          _buildServicesSection(context),
-                          const SizedBox(height: 22),
+                                // "Rider has arrived" box with the handover code (rider at the drop-off)
+                                if (arrivedDelivery != null) ...[
+                                  _buildRiderArrivedOtpBox(context, arrivedDelivery),
+                                  const SizedBox(height: 18),
+                                ],
 
-                          // Popular Food Section (Dynamic from Partner Hotels / Admin Dashboard)
-                          _buildPopularFoodSection(context),
-                        ],
-                      ),
+                                const SizedBox(height: 4),
+
+                                // Popular Food Section header / loading / empty states
+                                _buildPopularFoodSection(context),
+                              ],
+                            ),
+                          ),
+                        ),
+                        // Popular Food grid (lazy)
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(18.0, 0, 18.0, 110.0),
+                          sliver: _buildPopularFoodGridSliver(context),
+                        ),
+                      ],
                     ),
                   ),
 
@@ -377,7 +424,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 17),
+                                        const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 18),
                                         const SizedBox(width: 5),
                                         Text(
                                           '$count',
@@ -409,7 +456,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         Text(
-                                          '${(totalPrice + 100.0).toStringAsFixed(0)} Birr ${context.tr('totalInclDelivery')}',
+                                          // Food total only; the exact delivery fee is calculated at checkout.
+                                          'ETB ${totalPrice.toStringAsFixed(0)} ${context.tr('plusDeliveryFee')}',
                                           style: TextStyle(
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w600,
@@ -500,8 +548,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       height: 34,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white,
-                        border: Border.all(color: Colors.white, width: 1.5),
+                        color: const Color(0xFF0A2668),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.15),
@@ -511,11 +558,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                       child: ClipOval(
-                        child: Padding(
-                          padding: const EdgeInsets.all(2.0),
+                        // The logo image is a rounded square; zoom in slightly so the circle is
+                        // filled edge to edge (no white ring, no dark corners).
+                        child: Transform.scale(
+                          scale: 1.12,
                           child: Image.asset(
                             'assets/logo/balera_logo.png',
-                            fit: BoxFit.contain,
+                            fit: BoxFit.cover,
+                            width: 34,
+                            height: 34,
+                            cacheWidth: 136,
                             errorBuilder: (_, __, ___) => Container(
                               color: const Color(0xFF0A2668),
                               child: const Center(
@@ -1559,35 +1611,41 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------------------------------------------------------------------
   // "Popular food" Section (Dynamic from Partner Hotels / Admin Dashboard)
   // ---------------------------------------------------------------------------
-  Widget _buildPopularFoodSection(BuildContext context) {
-    final restaurantProvider = context.watch<RestaurantProvider>();
-    final allFoods = restaurantProvider.foods;
-    final isLoading = restaurantProvider.isLoadingFoods && allFoods.isEmpty;
+  /// Dishes to show: the session-rotated feed (fresh random hotel/dish mix every app launch,
+  /// fair across hotels) filtered by search and category. Cached until one of those changes.
+  List<FoodItemModel> _visibleFoods(RestaurantProvider restaurantProvider) {
+    final key = '${restaurantProvider.catalogVersion}|$_searchQuery|$_selectedCategoryFilter';
+    if (key == _visibleFoodsKey) return _visibleFoodsCache;
 
-    // Filter candidate foods by instant search query and selected category first
-    final candidateFoods = allFoods.where((f) {
+    final query = _searchQuery.toLowerCase();
+    final category = _selectedCategoryFilter.toLowerCase();
+    _visibleFoodsCache = restaurantProvider.rotatedFoods.where((f) {
       final rName = (f.restaurantName != null && f.restaurantName!.isNotEmpty)
           ? f.restaurantName!
           : restaurantProvider.getRestaurantName(f.restaurantId);
 
-      final matchesQuery = _searchQuery.isEmpty ||
-          f.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          rName.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          (f.category != null && f.category!.toLowerCase().contains(_searchQuery.toLowerCase())) ||
-          (f.description != null && f.description!.toLowerCase().contains(_searchQuery.toLowerCase()));
+      final matchesQuery = query.isEmpty ||
+          f.name.toLowerCase().contains(query) ||
+          rName.toLowerCase().contains(query) ||
+          (f.category != null && f.category!.toLowerCase().contains(query)) ||
+          (f.description != null && f.description!.toLowerCase().contains(query));
 
       final matchesCategory = _selectedCategoryFilter == 'All' ||
-          (f.category != null &&
-              f.category!.toLowerCase().contains(_selectedCategoryFilter.toLowerCase()));
+          (f.category != null && f.category!.toLowerCase().contains(category));
 
       return matchesQuery && matchesCategory;
-    }).toList();
+    }).toList(growable: false);
+    _visibleFoodsKey = key;
+    return _visibleFoodsCache;
+  }
 
-    // Apply Fair Partner Product Rotation algorithm to ensure equal exposure across active partners
-    final foods = PartnerProductRotationUtil.rotateProducts(
-      foods: candidateFoods,
-      restaurants: restaurantProvider.restaurants,
-    );
+  /// Header, loading and empty states of the "Popular food" section.
+  /// The dish grid itself is a separate lazy sliver (see [_buildPopularFoodGridSliver]).
+  Widget _buildPopularFoodSection(BuildContext context) {
+    final restaurantProvider = context.watch<RestaurantProvider>();
+    final allFoods = restaurantProvider.foods;
+    final isLoading = (restaurantProvider.isLoadingFoods || restaurantProvider.isLoading) && allFoods.isEmpty;
+    final foods = _visibleFoods(restaurantProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1695,45 +1753,71 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     textAlign: TextAlign.center,
                   ),
+                  // Couldn't load the menu (e.g. offline on first launch): offer a retry
+                  if (_searchQuery.isEmpty && allFoods.isEmpty && restaurantProvider.errorMessage != null) ...[
+                    const SizedBox(height: 6),
+                    TextButton.icon(
+                      onPressed: () {
+                        restaurantProvider.fetchRestaurants();
+                        restaurantProvider.fetchFoods();
+                      },
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      label: Text(context.tr('tryAgain')),
+                    ),
+                  ],
                 ],
               ),
             ),
-          )
-        else
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: foods.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 14,
-              mainAxisSpacing: 14,
-              childAspectRatio: 0.64,
-            ),
-            itemBuilder: (context, index) {
-              final food = foods[index];
-              final restaurantName = (food.restaurantName != null && food.restaurantName!.isNotEmpty)
-                  ? food.restaurantName!
-                  : restaurantProvider.getRestaurantName(food.restaurantId);
-              final time = (food.restaurantDeliveryTime != null && food.restaurantDeliveryTime!.isNotEmpty)
-                  ? food.restaurantDeliveryTime!
-                  : restaurantProvider.getRestaurantDeliveryTime(food.restaurantId);
-              final rating = (food.restaurantRating != null)
-                  ? food.restaurantRating!.toStringAsFixed(1)
-                  : restaurantProvider.getRestaurantRating(food.restaurantId).toStringAsFixed(1);
-
-              return _buildPopularFoodCard(
-                context: context,
-                food: food,
-                title: food.name,
-                restaurant: restaurantName,
-                price: food.price.toInt(),
-                rating: rating,
-                time: time,
-              );
-            },
           ),
       ],
+    );
+  }
+
+  /// Lazy dish grid: cards (and their photos) are only built when they scroll into view,
+  /// instead of building every dish at once.
+  Widget _buildPopularFoodGridSliver(BuildContext context) {
+    final restaurantProvider = context.watch<RestaurantProvider>();
+    final foods = _visibleFoods(restaurantProvider);
+    if (foods.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+
+    // Card height = 110 photo + text block. A fixed height (instead of a width/height ratio)
+    // removes the empty white area on wide phones and avoids cut-off text on narrow ones.
+    // The text part grows with the user's system font size.
+    final textBlock = MediaQuery.textScalerOf(context).scale(96);
+    final cardHeight = 110 + textBlock + 6;
+
+    return SliverGrid(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 14,
+        mainAxisSpacing: 14,
+        mainAxisExtent: cardHeight,
+      ),
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          final food = foods[index];
+          final restaurantName = (food.restaurantName != null && food.restaurantName!.isNotEmpty)
+              ? food.restaurantName!
+              : restaurantProvider.getRestaurantName(food.restaurantId);
+          final time = (food.restaurantDeliveryTime != null && food.restaurantDeliveryTime!.isNotEmpty)
+              ? food.restaurantDeliveryTime!
+              : restaurantProvider.getRestaurantDeliveryTime(food.restaurantId);
+          final rating = (food.restaurantRating != null)
+              ? food.restaurantRating!.toStringAsFixed(1)
+              : restaurantProvider.getRestaurantRating(food.restaurantId).toStringAsFixed(1);
+
+          return _buildPopularFoodCard(
+            context: context,
+            food: food,
+            title: food.name,
+            restaurant: restaurantName,
+            price: food.price.toInt(),
+            rating: rating,
+            time: time,
+          );
+        },
+        childCount: foods.length,
+      ),
     );
   }
 
@@ -1781,10 +1865,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           topLeft: Radius.circular(19),
                           topRight: Radius.circular(19),
                         ),
-                        child: Image.network(
+                        child: AppNetworkImage(
                           food.image!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Center(
+                          decodeWidth: 200, // card is ~half the screen wide
+                          errorBuilder: (_) => const Center(
                             child: Icon(
                               Icons.image_outlined,
                               size: 40,
@@ -2096,7 +2181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      activeDelivery.otpCode ?? '482913',
+                      (activeDelivery.otpCode?.isNotEmpty == true) ? activeDelivery.otpCode! : '------',
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
@@ -2109,6 +2194,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 8),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
+                    // The app theme makes buttons full-width; inside this Row that breaks the
+                    // layout and hides everything below it (Services, Popular food).
+                    minimumSize: const Size(0, 40),
                     backgroundColor: AppColors.success,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

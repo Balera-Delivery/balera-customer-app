@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/constants/app_constants.dart';
+import '../models/checkout_quote.dart';
 import '../models/delivery_model.dart';
 import '../services/delivery_service.dart';
 import '../services/storage_service.dart';
@@ -29,10 +30,17 @@ class DeliveryProvider extends ChangeNotifier {
   String? draftRestaurantId;
   String? draftPaymentMethod;
   String? draftReceiptUrl;
-  double draftPickupLat = 7.0083;
-  double draftPickupLng = 39.9833;
-  double draftDestinationLat = 7.0125;
-  double draftDestinationLng = 39.9789;
+  // Real cart lines (dish ID + quantity) for food orders, and the promo code applied at checkout.
+  List<CartLineRequest> draftCartLines = const [];
+  String? draftPromoCode;
+
+  // Real coordinates only (from GPS or the restaurant record). Null means "unknown":
+  // the backend then uses the restaurant location or the typed address instead of
+  // sending the rider to a made-up point.
+  double? draftPickupLat;
+  double? draftPickupLng;
+  double? draftDestinationLat;
+  double? draftDestinationLng;
 
   List<DeliveryModel> get deliveries => _deliveries;
   DeliveryModel? get activeDelivery {
@@ -61,29 +69,59 @@ class DeliveryProvider extends ChangeNotifier {
   List<DeliveryModel> get cancelledDeliveries =>
       _deliveries.where((d) => AppConstants.isCancelled(d.status)).toList();
 
-  Future<void> fetchDeliveries({String? status, String? search}) async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+  bool _isFetching = false;
+
+  /// True when the customer has a delivery in progress (used to decide whether to auto-refresh).
+  bool get hasOngoingDelivery => ongoingDeliveries.isNotEmpty;
+
+  /// The delivery whose rider is at the drop-off waiting for the customer's code.
+  /// (Backend status DELIVERED = arrived at destination; it becomes COMPLETED once the code is checked.)
+  DeliveryModel? get awaitingHandoverDelivery {
+    for (final d in _deliveries) {
+      if (d.status.toUpperCase() == AppConstants.statusDelivered) return d;
+    }
+    return null;
+  }
+
+  /// Compact fingerprint of the list, so a background refresh only redraws when something changed.
+  String _signature() => _deliveries
+      .map((d) => '${d.id}:${d.status}:${d.paymentStatus}:${d.riderId}:${d.updatedAt?.millisecondsSinceEpoch}')
+      .join('|');
+
+  /// Loads the customer's deliveries.
+  /// [silent]: background refresh. No loading spinner, no error banner, and listeners are only
+  /// notified if the data actually changed (prevents the whole home screen redrawing every few seconds).
+  Future<void> fetchDeliveries({String? status, String? search, bool silent = false}) async {
+    if (silent && _isFetching) return; // don't stack background requests
+    _isFetching = true;
+
+    final before = silent ? _signature() : null;
+    final activeBefore = _activeDelivery?.id;
+
+    if (!silent) {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+    }
 
     final response = await _deliveryService.getDeliveries(
       status: status,
       search: search,
     );
+    _isFetching = false;
+
+    if (silent) {
+      if (response.success && response.data != null) {
+        _applyDeliveries(response.data!);
+        if (_signature() != before || _activeDelivery?.id != activeBefore) {
+          notifyListeners();
+        }
+      }
+      return;
+    }
 
     if (response.success && response.data != null) {
-      _deliveries.clear();
-      _deliveries.addAll(response.data!);
-      if (_activeDelivery != null) {
-        final found = _deliveries.where((d) => d.id == _activeDelivery!.id && AppConstants.isOngoing(d.status));
-        if (found.isNotEmpty) {
-          _activeDelivery = found.first;
-        } else {
-          _activeDelivery = ongoingDeliveries.isNotEmpty ? ongoingDeliveries.first : null;
-        }
-      } else if (ongoingDeliveries.isNotEmpty) {
-        _activeDelivery = ongoingDeliveries.first;
-      }
+      _applyDeliveries(response.data!);
       _errorMessage = null;
     } else {
       _errorMessage = response.message.isNotEmpty ? response.message : 'Failed to load deliveries.';
@@ -91,6 +129,22 @@ class DeliveryProvider extends ChangeNotifier {
 
     _isLoading = false;
     notifyListeners();
+  }
+
+  void _applyDeliveries(List<DeliveryModel> fresh) {
+    _deliveries
+      ..clear()
+      ..addAll(fresh);
+    if (_activeDelivery != null) {
+      final found = _deliveries.where((d) => d.id == _activeDelivery!.id && AppConstants.isOngoing(d.status));
+      if (found.isNotEmpty) {
+        _activeDelivery = found.first;
+      } else {
+        _activeDelivery = ongoingDeliveries.isNotEmpty ? ongoingDeliveries.first : null;
+      }
+    } else if (ongoingDeliveries.isNotEmpty) {
+      _activeDelivery = ongoingDeliveries.first;
+    }
   }
 
   void setDraftDetails({
@@ -110,6 +164,7 @@ class DeliveryProvider extends ChangeNotifier {
     double? destinationLng,
     String? paymentMethod,
     String? receiptUrl,
+    bool replaceCoordinates = false,
   }) {
     if (pickup != null) draftPickup = pickup;
     if (destination != null) draftDestination = destination;
@@ -121,10 +176,18 @@ class DeliveryProvider extends ChangeNotifier {
     if (foodPrice != null) draftFoodPrice = foodPrice;
     if (restaurantName != null) draftRestaurantName = restaurantName;
     if (restaurantId != null) draftRestaurantId = restaurantId;
-    if (pickupLat != null) draftPickupLat = pickupLat;
-    if (pickupLng != null) draftPickupLng = pickupLng;
-    if (destinationLat != null) draftDestinationLat = destinationLat;
-    if (destinationLng != null) draftDestinationLng = destinationLng;
+    if (replaceCoordinates) {
+      // Replace even with null, so an old GPS point can't be attached to a new address.
+      draftPickupLat = pickupLat;
+      draftPickupLng = pickupLng;
+      draftDestinationLat = destinationLat;
+      draftDestinationLng = destinationLng;
+    } else {
+      if (pickupLat != null) draftPickupLat = pickupLat;
+      if (pickupLng != null) draftPickupLng = pickupLng;
+      if (destinationLat != null) draftDestinationLat = destinationLat;
+      if (destinationLng != null) draftDestinationLng = destinationLng;
+    }
     if (paymentMethod != null) draftPaymentMethod = paymentMethod;
     if (receiptUrl != null) draftReceiptUrl = receiptUrl;
     notifyListeners();
@@ -144,6 +207,12 @@ class DeliveryProvider extends ChangeNotifier {
     draftRestaurantId = null;
     draftPaymentMethod = null;
     draftReceiptUrl = null;
+    draftPickupLat = null;
+    draftPickupLng = null;
+    draftDestinationLat = null;
+    draftDestinationLng = null;
+    draftCartLines = const [];
+    draftPromoCode = null;
     notifyListeners();
   }
 
@@ -163,7 +232,15 @@ class DeliveryProvider extends ChangeNotifier {
         : (currentUser?.fullName.isNotEmpty == true ? currentUser!.fullName : 'Valued Customer');
     final receiverP = (draftReceiverPhone != null && draftReceiverPhone!.trim().isNotEmpty)
         ? draftReceiverPhone!.trim()
-        : (currentUser?.phoneNumber.isNotEmpty == true ? currentUser!.phoneNumber : '0911000000');
+        : (currentUser?.phoneNumber.isNotEmpty == true ? currentUser!.phoneNumber : '');
+
+    // The rider must be able to call the receiver; never send a made-up number.
+    if (receiverP.isEmpty) {
+      _isSubmitting = false;
+      _errorMessage = 'Please add a receiver phone number so the rider can reach you.';
+      notifyListeners();
+      throw Exception(_errorMessage);
+    }
 
     final response = await _deliveryService.createDelivery(
       pickupLocation: pickup,
@@ -180,6 +257,8 @@ class DeliveryProvider extends ChangeNotifier {
       pickupLng: draftPickupLng,
       destinationLat: draftDestinationLat,
       destinationLng: draftDestinationLng,
+      items: draftCartLines,
+      promoCode: draftPromoCode,
     );
 
     _isSubmitting = false;
@@ -208,28 +287,10 @@ class DeliveryProvider extends ChangeNotifier {
     if (response.success) {
       final index = _deliveries.indexWhere((d) => d.id == deliveryId);
       if (index != -1) {
-        final updated = DeliveryModel(
-          id: _deliveries[index].id,
-          trackingCode: _deliveries[index].trackingCode,
-          customerId: _deliveries[index].customerId,
-          riderId: _deliveries[index].riderId,
-          rider: _deliveries[index].rider,
-          pickupLocation: _deliveries[index].pickupLocation,
-          destination: _deliveries[index].destination,
-          itemType: _deliveries[index].itemType,
-          itemDescription: _deliveries[index].itemDescription,
-          receiverName: _deliveries[index].receiverName,
-          receiverPhone: _deliveries[index].receiverPhone,
-          instructions: _deliveries[index].instructions,
+        final updated = _deliveries[index].copyWith(
           status: AppConstants.statusCancelled,
-          otpCode: _deliveries[index].otpCode,
           cancellationReason: reason ?? 'Cancelled by customer',
-          createdAt: _deliveries[index].createdAt,
           updatedAt: DateTime.now(),
-          pickupLat: _deliveries[index].pickupLat,
-          pickupLng: _deliveries[index].pickupLng,
-          destinationLat: _deliveries[index].destinationLat,
-          destinationLng: _deliveries[index].destinationLng,
         );
         _deliveries[index] = updated;
         if (_activeDelivery?.id == deliveryId) {
@@ -266,31 +327,14 @@ class DeliveryProvider extends ChangeNotifier {
     return null;
   }
 
-  // Progress Active Delivery Status for preview / testing
+  // Update the active delivery's status locally after the backend has confirmed it
+  // (e.g. COMPLETED once the rider verified the OTP). Never invents rider or OTP data.
   void updateActiveStatus(String status) {
     if (_activeDelivery != null) {
       final index = _deliveries.indexWhere((d) => d.id == _activeDelivery!.id);
-      final updated = DeliveryModel(
-        id: _activeDelivery!.id,
-        trackingCode: _activeDelivery!.trackingCode,
-        customerId: _activeDelivery!.customerId,
-        riderId: _activeDelivery!.riderId ?? 'RDR-0042',
-        rider: _activeDelivery!.rider,
-        pickupLocation: _activeDelivery!.pickupLocation,
-        destination: _activeDelivery!.destination,
-        itemType: _activeDelivery!.itemType,
-        itemDescription: _activeDelivery!.itemDescription,
-        receiverName: _activeDelivery!.receiverName,
-        receiverPhone: _activeDelivery!.receiverPhone,
-        instructions: _activeDelivery!.instructions,
+      final updated = _activeDelivery!.copyWith(
         status: status,
-        otpCode: _activeDelivery!.otpCode ?? '482913',
-        createdAt: _activeDelivery!.createdAt,
         updatedAt: DateTime.now(),
-        pickupLat: _activeDelivery!.pickupLat,
-        pickupLng: _activeDelivery!.pickupLng,
-        destinationLat: _activeDelivery!.destinationLat,
-        destinationLng: _activeDelivery!.destinationLng,
       );
 
       if (index != -1) {
@@ -310,8 +354,12 @@ class DeliveryProvider extends ChangeNotifier {
         _deliveries[index] = res.data!;
       }
     } else {
-      final item = _deliveries.firstWhere((d) => d.id == id, orElse: () => _deliveries.first);
-      _activeDelivery = item;
+      // Fall back to the cached copy of this delivery only. Never pick a different
+      // delivery, and don't crash when the list is empty.
+      final cached = _deliveries.where((d) => d.id == id || d.trackingCode == id);
+      if (cached.isNotEmpty) {
+        _activeDelivery = cached.first;
+      }
     }
     notifyListeners();
   }

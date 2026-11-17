@@ -72,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.errorMessage ?? 'Login failed. Please check your credentials.'),
+            content: Text(authProvider.errorMessage ?? context.l10n.t('loginFailed')),
             backgroundColor: AppColors.error,
           ),
         );

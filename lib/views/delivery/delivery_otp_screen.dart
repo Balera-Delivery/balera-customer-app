@@ -16,7 +16,7 @@ class DeliveryOtpScreen extends StatefulWidget {
 
   const DeliveryOtpScreen({
     super.key,
-    this.deliveryId = 'DLV-00126',
+    required this.deliveryId,
     this.otpCode,
     this.qrCodeToken,
   });
@@ -35,17 +35,22 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
   @override
   void initState() {
     super.initState();
-    _loadedOtp = widget.otpCode;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final provider = context.read<DeliveryProvider>();
-      final otp = await provider.fetchDeliveryOtp(widget.deliveryId);
-      if (mounted && otp != null && otp.isNotEmpty) {
-        setState(() {
-          _loadedOtp = otp;
-        });
-      }
-    });
+    _loadedOtp = (widget.otpCode != null && widget.otpCode!.isNotEmpty) ? widget.otpCode : null;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadOtpIfMissing());
     _startAdaptivePolling();
+  }
+
+  /// Loads the real OTP from the backend. Never shows a placeholder code to the customer,
+  /// because a wrong code would block the rider from completing the delivery.
+  Future<void> _loadOtpIfMissing() async {
+    if (!mounted) return;
+    final provider = context.read<DeliveryProvider>();
+    final otp = await provider.fetchDeliveryOtp(widget.deliveryId);
+    if (mounted && otp != null && otp.isNotEmpty) {
+      setState(() {
+        _loadedOtp = otp;
+      });
+    }
   }
 
   @override
@@ -58,6 +63,10 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
     _pollTimer?.cancel();
     _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
       if (!mounted || _hasNavigatedToCompleted) return;
+      // Pause while the app is in the background (saves battery and data)
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
+      // Retry loading the code if the first attempt failed (e.g. weak network)
+      if (_loadedOtp == null) await _loadOtpIfMissing();
       await _checkRiderStatus(silent: true);
     });
   }
@@ -81,7 +90,7 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
     _hasNavigatedToCompleted = true;
     final provider = context.read<DeliveryProvider>();
     provider.updateActiveStatus(AppConstants.statusCompleted);
-    provider.fetchDeliveries();
+    provider.fetchDeliveries(silent: true);
 
     _showDeliveryCompletedPopup();
   }
@@ -335,8 +344,17 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<DeliveryProvider>();
     final active = provider.activeDelivery;
-    final displayOtp = _loadedOtp ?? provider.currentOtp ?? active?.otpCode ?? '482913';
-    final displayQr = widget.qrCodeToken ?? active?.qrCodeToken ?? 'BALERA-${widget.deliveryId}-$displayOtp';
+    // Only trust the active delivery's data if it is the same delivery shown on this screen.
+    final activeMatches = active != null &&
+        (active.id == widget.deliveryId || active.trackingCode == widget.deliveryId);
+    final activeOtp = activeMatches ? active.otpCode : null;
+    final String? realOtp = _loadedOtp ?? ((activeOtp != null && activeOtp.isNotEmpty) ? activeOtp : null);
+    final bool otpReady = realOtp != null;
+    final String displayOtp = realOtp ?? '------';
+    final activeQr = activeMatches ? active.qrCodeToken : null;
+    final String? realQr = (widget.qrCodeToken != null && widget.qrCodeToken!.isNotEmpty)
+        ? widget.qrCodeToken
+        : ((activeQr != null && activeQr.isNotEmpty) ? activeQr : null);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -481,19 +499,37 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                   ),
                   child: Column(
                     children: [
-                      QrImageView(
-                        data: displayQr,
-                        version: QrVersions.auto,
-                        size: 210.0,
-                        eyeStyle: const QrEyeStyle(
-                          eyeShape: QrEyeShape.square,
-                          color: AppColors.primary,
+                      if (realQr != null)
+                        QrImageView(
+                          data: realQr,
+                          version: QrVersions.auto,
+                          size: 210.0,
+                          eyeStyle: const QrEyeStyle(
+                            eyeShape: QrEyeShape.square,
+                            color: AppColors.primary,
+                          ),
+                          dataModuleStyle: const QrDataModuleStyle(
+                            dataModuleShape: QrDataModuleShape.square,
+                            color: Color(0xFF0F172A),
+                          ),
+                        )
+                      else
+                        // No QR token from the backend: don't show a fake QR the rider can't verify
+                        SizedBox(
+                          width: 210,
+                          height: 210,
+                          child: Center(
+                            child: Text(
+                              context.l10n.t('otpLoading'),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
                         ),
-                        dataModuleStyle: const QrDataModuleStyle(
-                          dataModuleShape: QrDataModuleShape.square,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
                       const SizedBox(height: 12),
                       Text(
                         'Delivery #${widget.deliveryId}',
@@ -566,15 +602,26 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: const Color(0xFFBFDBFE)),
                   ),
-                  child: Text(
-                    displayOtp,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.primary,
-                      letterSpacing: 8,
-                    ),
+                  child: Column(
+                    children: [
+                      Text(
+                        displayOtp,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 34,
+                          fontWeight: FontWeight.w900,
+                          color: otpReady ? AppColors.primary : AppColors.textSecondary,
+                          letterSpacing: 8,
+                        ),
+                      ),
+                      if (!otpReady) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          context.l10n.t('otpLoading'),
+                          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
 
@@ -640,6 +687,13 @@ class _DeliveryOtpScreenState extends State<DeliveryOtpScreen> {
                 text: context.l10n.copyOtpCode,
                 type: ButtonType.outlined,
                 onPressed: () {
+                  if (!otpReady) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(context.l10n.t('otpNotReady'))),
+                    );
+                    _loadOtpIfMissing();
+                    return;
+                  }
                   Clipboard.setData(ClipboardData(text: displayOtp));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(

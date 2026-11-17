@@ -119,7 +119,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(height: 16),
                 CustomTextField(
                   label: AppStrings.email,
-                  hint: 'Email (Optional)',
+                  hint: context.l10n.t('emailOptional'),
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   prefixIcon: const Icon(Icons.mail_outline, color: AppColors.textMuted),

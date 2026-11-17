@@ -2,10 +2,36 @@ import 'package:dio/dio.dart';
 import '../core/constants/api_endpoints.dart';
 import '../core/network/api_client.dart';
 import '../models/api_response.dart';
+import '../models/checkout_quote.dart';
 import '../models/delivery_model.dart';
 
 class DeliveryService {
   final ApiClient _client = ApiClient();
+
+  // Checkout price quote (POST /api/v1/customer/quote).
+  // With cart lines -> food quote (may span several restaurants); without -> package quote.
+  Future<ApiResponse<CheckoutQuote>> getCheckoutQuote({
+    List<CartLineRequest> items = const [],
+    String? promoCode,
+  }) async {
+    try {
+      final response = await _client.dio.post(
+        ApiEndpoints.checkoutQuote,
+        data: {
+          if (items.isNotEmpty) 'items': items.map((i) => i.toJson()).toList(),
+          if (promoCode != null && promoCode.trim().isNotEmpty) 'promoCode': promoCode.trim(),
+        },
+      );
+      return ApiResponse.fromJson(
+        response.data as Map<String, dynamic>,
+        (json) => CheckoutQuote.fromJson(json as Map<String, dynamic>),
+      );
+    } on DioException catch (e) {
+      return ApiResponse.error(ApiClient.handleDioError(e));
+    } catch (e) {
+      return ApiResponse.error(e.toString());
+    }
+  }
 
   // Create Delivery Request (POST /api/v1/customer/deliveries)
   Future<ApiResponse<DeliveryModel>> createDelivery({
@@ -23,11 +49,16 @@ class DeliveryService {
     double? pickupLng,
     double? destinationLat,
     double? destinationLng,
+    List<CartLineRequest> items = const [],
+    String? promoCode,
   }) async {
     try {
       final response = await _client.dio.post(
         ApiEndpoints.customerDeliveries,
         data: {
+          // Real cart: dish IDs + quantities. The server prices them from the database.
+          if (items.isNotEmpty) 'items': items.map((i) => i.toJson()).toList(),
+          if (promoCode != null && promoCode.trim().isNotEmpty) 'promoCode': promoCode.trim(),
           'pickupLocation': pickupLocation,
           'destination': destination,
           'itemType': itemType,

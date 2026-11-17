@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'core/constants/app_constants.dart';
 import 'core/localization/app_localizations.dart';
@@ -12,12 +13,17 @@ import 'providers/language_provider.dart';
 import 'providers/location_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/restaurant_provider.dart';
+import 'services/push_notification_service.dart';
 import 'services/storage_service.dart';
 import 'views/main/main_navigation_screen.dart';
 import 'views/splash/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Use the Inter font files bundled in assets/google_fonts/ instead of downloading them,
+  // so text renders correctly from the first frame and the app works offline.
+  GoogleFonts.config.allowRuntimeFetching = false;
 
   // Set preferred orientations & status bar style
   await SystemChrome.setPreferredOrientations([
@@ -34,6 +40,9 @@ void main() async {
 
   // Initialize Local Storage Service
   await StorageService.init();
+
+  // Push notifications (Firebase). Safe if Firebase is unavailable: the app works without push.
+  await PushNotificationService.initialize();
 
   runApp(const BalerraCustomerApp());
 }
@@ -55,6 +64,9 @@ class BalerraCustomerApp extends StatelessWidget {
       child: Consumer<LanguageProvider>(
         builder: (context, languageProvider, _) {
           return MaterialApp(
+            // Keys let push notifications show banners and open screens from outside the widget tree
+            navigatorKey: PushNotificationService.navigatorKey,
+            scaffoldMessengerKey: PushNotificationService.messengerKey,
             title: AppConstants.appName,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,

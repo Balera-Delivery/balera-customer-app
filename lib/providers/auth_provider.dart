@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
+import '../services/push_notification_service.dart';
 import '../services/storage_service.dart';
 
 enum AuthStatus { initial, authenticated, unauthenticated, loading }
@@ -40,6 +41,11 @@ class AuthProvider extends ChangeNotifier {
 
     // Verify token with backend in background
     _verifySessionInBackground();
+
+    // Already logged in: make sure this phone receives push notifications
+    if (_status == AuthStatus.authenticated) {
+      PushNotificationService.registerDevice(_authService);
+    }
   }
 
   // Initialize and check persistent login
@@ -94,6 +100,7 @@ class AuthProvider extends ChangeNotifier {
       _errorMessage = null;
       await StorageService.setOnboardingComplete(true);
       notifyListeners();
+      PushNotificationService.registerDevice(_authService);
       return true;
     } else {
       _errorMessage = response.message.isNotEmpty ? response.message : 'Login failed. Please try again.';
@@ -129,6 +136,7 @@ class AuthProvider extends ChangeNotifier {
       _errorMessage = null;
       await StorageService.setOnboardingComplete(true);
       notifyListeners();
+      PushNotificationService.registerDevice(_authService);
       return true;
     } else {
       _errorMessage = response.message.isNotEmpty ? response.message : 'Registration failed.';
@@ -180,6 +188,24 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+
+  /// Deletes the account on the server, then clears the local session like logout.
+  /// Returns false and sets [errorMessage] if the server refused (e.g. wrong password).
+  Future<bool> deleteAccount(String password) async {
+    _errorMessage = null;
+    final response = await _authService.deleteAccount(password: password);
+    if (!response.success) {
+      _errorMessage = response.message.isNotEmpty ? response.message : 'Could not delete your account.';
+      notifyListeners();
+      return false;
+    }
+    await StorageService.clearSession();
+    await StorageService.setOnboardingComplete(false);
+    _currentUser = null;
+    _status = AuthStatus.unauthenticated;
+    notifyListeners();
+    return true;
   }
 
   // Logout

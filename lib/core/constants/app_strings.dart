@@ -1,6 +1,6 @@
 class AppStrings {
   // App Titles
-  static const String appName = 'Balerra Delivery';
+  static const String appName = 'Balera Delivery';
   static const String tagline = 'Fast, Reliable & Secure Deliveries';
 
   // Auth Strings

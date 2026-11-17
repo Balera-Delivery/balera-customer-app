@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -65,7 +66,10 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
     if (!mounted) return;
     _pollTimer = Timer(const Duration(seconds: 7), () async {
       if (!mounted) return;
-      await _checkStatus(isManual: false);
+      // Skip the network call while the app is in the background; resume checking when it returns.
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        await _checkStatus(isManual: false);
+      }
       _scheduleNextPoll();
     });
   }
@@ -226,11 +230,16 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
         if (isRiderVerifiedAndCompleted) {
           // Rider verified OTP and completed!
           provider.updateActiveStatus(AppConstants.statusCompleted);
-          await provider.fetchDeliveries();
+          await provider.fetchDeliveries(silent: true);
           _showDeliveryCompletedPopup(liveDelivery ?? active);
         } else {
           // Rider has not verified OTP yet! Customer cannot complete before giving OTP
-          _showWaitingForRiderOtpDialog(active.otpCode ?? '482913', active);
+          _showWaitingForRiderOtpDialog(
+            (liveDelivery?.otpCode?.isNotEmpty == true)
+                ? liveDelivery!.otpCode!
+                : ((active.otpCode?.isNotEmpty == true) ? active.otpCode! : '------'),
+            active,
+          );
         }
       }
     } catch (e) {
@@ -275,8 +284,8 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Waiting for Rider to Verify OTP',
+              Text(
+                context.l10n.t('waitingRiderVerifyOtp'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -309,8 +318,8 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Your Delivery OTP',
+                        Text(
+                          context.l10n.t('yourDeliveryOtp'),
                           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF94A3B8)),
                         ),
                         Text(
@@ -329,8 +338,8 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: otp));
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('OTP copied to clipboard!'),
+                          SnackBar(
+                            content: Text(context.l10n.t('otpCopied')),
                             backgroundColor: AppColors.primary,
                             duration: Duration(seconds: 2),
                           ),
@@ -350,7 +359,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       onPressed: () => Navigator.pop(dialogCtx),
-                      child: const Text('Dismiss', style: TextStyle(fontWeight: FontWeight.w600)),
+                      child: Text(context.l10n.t('dismiss'), style: TextStyle(fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -366,7 +375,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                         Navigator.pop(dialogCtx);
                         _checkStatus(isManual: true);
                       },
-                      child: const Text('Check Again', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                      child: Text(context.l10n.t('checkAgain'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],
@@ -432,8 +441,8 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Your package has been successfully delivered and confirmed by rider. Thank you for choosing Balera!',
+                  Text(
+                    context.l10n.t('deliveredThankYou'),
                     style: TextStyle(
                       fontSize: 14,
                       color: AppColors.textSecondary,
@@ -498,7 +507,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
               ListTile(
                 leading: const Icon(Icons.refresh_rounded, color: AppColors.primary),
                 title: Text(context.l10n.refreshStatus, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text('Poll current courier location & status'),
+                subtitle: Text(context.l10n.t('refreshStatusSub')),
                 onTap: () {
                   Navigator.pop(ctx);
                   _checkStatus(isManual: true);
@@ -507,7 +516,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
               ListTile(
                 leading: const Icon(Icons.map_rounded, color: AppColors.primary),
                 title: Text(context.l10n.fullscreenLiveMap, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text('Expand interactive map to full screen'),
+                subtitle: Text(context.l10n.t('fullScreenMapSub')),
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(
@@ -519,7 +528,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
               ListTile(
                 leading: const Icon(Icons.receipt_long_rounded, color: AppColors.primary),
                 title: Text(context.l10n.viewFullDeliveryDetails, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text('Review package specifications and receipt'),
+                subtitle: Text(context.l10n.t('packageDetailsSub')),
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(context, MaterialPageRoute(builder: (_) => DeliveryDetailsScreen(delivery: active)));
@@ -558,8 +567,8 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
             onPressed: () => Navigator.pop(context),
           ),
         ),
-        body: const Center(
-          child: Text('No active delivery found to track.', style: TextStyle(color: AppColors.textSecondary)),
+        body: Center(
+          child: Text(context.l10n.t('noActiveDeliveryToTrack'), style: TextStyle(color: AppColors.textSecondary)),
         ),
       );
     }
@@ -584,7 +593,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
       authProvider = Provider.of<AuthProvider?>(context);
     } catch (_) {}
 
-    String customerName = 'Faisa Mohammed';
+    String customerName = context.l10n.t('customer');
     final currentUser = authProvider?.currentUser;
     if (currentUser != null && currentUser.fullName.trim().isNotEmpty) {
       customerName = currentUser.fullName.trim();
@@ -822,7 +831,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
   // ---------------------------------------------------------------------------
   Widget _buildRiderHeaderRow(RiderInfo? rider) {
     final hasRider = rider != null && rider.fullName.isNotEmpty;
-    final riderName = hasRider ? rider.fullName : 'Assigning Courier...';
+    final riderName = hasRider ? rider.fullName : context.l10n.t('assigningRider');
 
     return Row(
       children: [
@@ -851,9 +860,9 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                children: const [
+                children: [
                   Text(
-                    'Delivery',
+                    context.l10n.t('deliveryWord'),
                     style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
                   ),
                   SizedBox(width: 4),
@@ -962,36 +971,36 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
       borderColor = const Color(0xFFBBF7D0);
       textColor = const Color(0xFF15803D);
       dotColor = const Color(0xFF16A34A);
-      leftText = 'Rider arrived at destination';
-      rightText = 'Share OTP with rider';
+      leftText = context.l10n.t('riderArrivedDestination');
+      rightText = context.l10n.t('shareOtpWithRider');
     } else if (stage >= 4 || active.status.toUpperCase() == 'ON_THE_WAY') {
       bgColor = const Color(0xFFEFF6FF);
       borderColor = const Color(0xFFBFDBFE);
       textColor = const Color(0xFF1D4ED8);
       dotColor = AppColors.primary;
-      leftText = 'Rider is on the way';
-      rightText = 'In transit';
+      leftText = context.l10n.t('riderOnTheWay');
+      rightText = context.l10n.t('inTransit');
     } else if (stage >= 3 || active.status.toUpperCase() == 'PICKED_UP') {
       bgColor = const Color(0xFFEFF6FF);
       borderColor = const Color(0xFFBFDBFE);
       textColor = const Color(0xFF1D4ED8);
       dotColor = AppColors.primary;
-      leftText = 'Item picked up by rider';
-      rightText = 'Heading to you';
+      leftText = context.l10n.t('itemPickedUpByRider');
+      rightText = context.l10n.t('headingToYou');
     } else if (stage >= 2 || active.status.toUpperCase() == 'ASSIGNED') {
       bgColor = const Color(0xFFF1F5F9);
       borderColor = const Color(0xFFE2E8F0);
       textColor = const Color(0xFF334155);
       dotColor = AppColors.primary;
-      leftText = 'Rider assigned to order';
-      rightText = 'Heading to pickup';
+      leftText = context.l10n.t('riderAssignedToOrder');
+      rightText = context.l10n.t('headingToPickup');
     } else {
       bgColor = const Color(0xFFEFF6FF);
       borderColor = const Color(0xFFDBEAFE);
       textColor = AppColors.primaryDark;
       dotColor = AppColors.primary;
-      leftText = 'Order submitted successfully';
-      rightText = 'Searching rider';
+      leftText = context.l10n.t('orderSubmittedSuccessfully');
+      rightText = context.l10n.t('searchingRider');
     }
 
     return Container(
@@ -1045,17 +1054,19 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
   Widget _buildBookingCard(DeliveryModel active, int stage, String displayCode, String customerName) {
     String statusBadgeText;
     if (stage >= 6 || active.status.toUpperCase() == 'COMPLETED') {
-      statusBadgeText = 'Delivered';
+      statusBadgeText = context.l10n.t('badgeDelivered');
     } else if (stage >= 4 || active.status.toUpperCase() == 'ON_THE_WAY') {
-      statusBadgeText = 'Transit';
+      statusBadgeText = context.l10n.t('badgeInTransit');
     } else if (stage >= 2 || active.status.toUpperCase() == 'ASSIGNED') {
-      statusBadgeText = 'Process';
+      statusBadgeText = context.l10n.t('badgeProcessing');
     } else {
-      statusBadgeText = 'Process';
+      statusBadgeText = context.l10n.t('badgeProcessing');
     }
 
-    final isFood = active.itemType.toLowerCase().contains('food');
-    final String priceString = isFood ? '240.00 Birr' : '164.00 Birr';
+    // Real total saved by the server (never a placeholder price)
+    final String priceString = active.totalAmount != null
+        ? 'ETB ${NumberFormat("#,##0.00", "en_US").format(active.totalAmount)}'
+        : '—';
 
     return Container(
       width: double.infinity,
@@ -1079,8 +1090,8 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Booking',
+              Text(
+                context.l10n.t('booking'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -1146,13 +1157,13 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                     const Text('From', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF94A3B8))),
                     const SizedBox(height: 2),
                     Text(
-                      active.pickupLocation.isNotEmpty ? active.pickupLocation : 'Bale Robe Central',
+                      active.pickupLocation.isNotEmpty ? active.pickupLocation : '—',
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 10),
-                    const Text('Order Cost', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF94A3B8))),
+                    Text(context.l10n.t('orderCost'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF94A3B8))),
                     const SizedBox(height: 2),
                     Text(
                       priceString,
@@ -1172,13 +1183,13 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                     const Text('To', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF94A3B8))),
                     const SizedBox(height: 2),
                     Text(
-                      active.destination.isNotEmpty ? active.destination : 'Destination',
+                      active.destination.isNotEmpty ? active.destination : context.l10n.t('destination'),
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 10),
-                    const Text('Customer', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF94A3B8))),
+                    Text(context.l10n.t('customer'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF94A3B8))),
                     const SizedBox(height: 2),
                     Text(
                       customerName,
@@ -1220,13 +1231,13 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
   Widget _buildFlowStepper(DeliveryModel active, int activeStage) {
     final isCompleted = active.status.toUpperCase() == 'COMPLETED';
 
-    final steps = const [
-      'Order submitted',
-      'Rider assigned',
-      'Item picked up',
-      'On the way',
-      'Rider arrived',
-      'Delivered & complete',
+    final steps = [
+      context.l10n.t('orderSubmitted'),
+      context.l10n.t('stepRiderAssigned'),
+      context.l10n.t('itemPickedUp'),
+      context.l10n.t('stepOnTheWay'),
+      context.l10n.t('riderArrived'),
+      context.l10n.t('deliveredComplete'),
     ];
 
     return Container(
@@ -1244,8 +1255,8 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'DELIVERY FLOW',
+              Text(
+                context.l10n.t('deliveryFlow'),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -1456,7 +1467,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
           color: AppColors.primary.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(6),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
@@ -1469,7 +1480,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
             ),
             SizedBox(width: 5),
             Text(
-              'Processing',
+              context.l10n.t('processing'),
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
@@ -1582,11 +1593,11 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
+            children: [
               Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 22),
               SizedBox(width: 8),
               Text(
-                'Rider Has Arrived!',
+                context.l10n.t('riderHasArrivedTitle'),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
@@ -1596,8 +1607,8 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Share this 6-digit OTP with rider to complete verification:',
+          Text(
+            context.l10n.t('shareOtpToComplete'),
             style: TextStyle(fontSize: 12.5, color: Color(0xFF166534), height: 1.3),
           ),
           const SizedBox(height: 12),
@@ -1615,7 +1626,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  active.otpCode ?? '482913',
+                  (active.otpCode != null && active.otpCode!.isNotEmpty) ? active.otpCode! : '------',
                   style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w900,
@@ -1624,13 +1635,20 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Copy OTP',
+                  tooltip: context.l10n.t('copyOtpCode'),
                   icon: const Icon(Icons.copy_rounded, color: AppColors.primary, size: 20),
                   onPressed: () {
-                    Clipboard.setData(ClipboardData(text: active.otpCode ?? '482913'));
+                    final otp = active.otpCode;
+                    if (otp == null || otp.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(context.l10n.t('otpNotReady'))),
+                      );
+                      return;
+                    }
+                    Clipboard.setData(ClipboardData(text: otp));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('OTP copied to clipboard!'),
+                      SnackBar(
+                        content: Text(context.l10n.otpCopied),
                         backgroundColor: Color(0xFF16A34A),
                         duration: Duration(seconds: 2),
                       ),
@@ -1645,7 +1663,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
 
           // Handover Completion Action Button
           CustomButton(
-            text: 'I Gave OTP to Rider - Complete',
+            text: context.l10n.t('iGaveOtpComplete'),
             isLoading: _isCheckingCompletion,
             onPressed: () => _handleCompleteDeliveryClick(active, provider),
           ),

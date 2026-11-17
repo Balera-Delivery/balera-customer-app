@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/legal/legal_content.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/balera_logo.dart';
@@ -10,6 +11,7 @@ import '../../core/widgets/language_selector_sheet.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
 import '../main/main_navigation_screen.dart';
+import '../profile/legal_document_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -54,7 +56,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.errorMessage ?? 'Registration failed.'),
+            content: Text(authProvider.errorMessage ?? context.l10n.t('registrationFailed')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -199,7 +201,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         label: context.l10n.fullName,
                         hint: context.l10n.enterFullName,
                         controller: _fullNameController,
-                        validator: (val) => Validators.required(val, message: 'Full name is required'),
+                        validator: (val) => Validators.required(val, message: context.l10n.t('fullNameRequired')),
                       ),
 
                       const SizedBox(height: 16),
@@ -243,6 +245,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         isLoading: authProvider.status == AuthStatus.loading,
                         onPressed: _handleRegister,
                       ),
+
+                      const SizedBox(height: 14),
+
+                      // Legal consent: "By creating an account, you agree to our Terms of Service and Privacy Policy"
+                      _buildLegalConsent(context),
                     ],
                   ),
                 ),
@@ -296,6 +303,43 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildLegalConsent(BuildContext context) {
+    const baseStyle = TextStyle(
+      fontSize: 12.5,
+      color: AppColors.textSecondary,
+      height: 1.5,
+    );
+    const linkStyle = TextStyle(
+      fontSize: 12.5,
+      color: AppColors.primary,
+      fontWeight: FontWeight.w700,
+      height: 1.5,
+    );
+
+    Widget link(String text, LegalDocumentType type) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(4),
+        onTap: () => LegalDocumentScreen.open(context, type),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Text(text, style: linkStyle),
+        ),
+      );
+    }
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 4,
+      children: [
+        Text(context.l10n.t('legalConsentPrefix'), style: baseStyle, textAlign: TextAlign.center),
+        link(context.l10n.termsOfService, LegalDocumentType.termsOfService),
+        Text(context.l10n.t('legalConsentAnd'), style: baseStyle),
+        link(context.l10n.privacyPolicy, LegalDocumentType.privacyPolicy),
+      ],
     );
   }
 }

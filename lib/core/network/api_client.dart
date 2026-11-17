@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import '../constants/api_endpoints.dart';
 import '../constants/app_constants.dart';
 import 'api_interceptor.dart';
@@ -20,14 +21,20 @@ class ApiClient {
     );
 
     dio.interceptors.add(ApiInterceptor());
-    dio.interceptors.add(
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        requestHeader: false,
-        responseHeader: false,
-      ),
-    );
+
+    // Log network traffic only in debug builds. Request bodies are skipped because they
+    // contain passwords and large base64 receipt images.
+    if (kDebugMode) {
+      dio.interceptors.add(
+        LogInterceptor(
+          requestBody: false,
+          responseBody: false,
+          requestHeader: false,
+          responseHeader: false,
+          logPrint: (line) => debugPrint(line.toString()),
+        ),
+      );
+    }
   }
 
   // Update base URL if needed dynamically

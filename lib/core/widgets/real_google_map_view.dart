@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' as ll;
 import '../constants/app_colors.dart';
+import '../localization/app_localizations.dart';
 
 class RealGoogleMapView extends StatefulWidget {
   final double? pickupLat;
@@ -103,8 +104,8 @@ class _RealGoogleMapViewState extends State<RealGoogleMapView> {
                   borderRadius: BorderRadius.circular(6),
                   boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
                 ),
-                child: const Text(
-                  'Pickup',
+                child: Text(
+                  context.l10n.t('mapPickup'),
                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF059669)),
                 ),
               ),
@@ -138,7 +139,7 @@ class _RealGoogleMapViewState extends State<RealGoogleMapView> {
                   boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
                 ),
                 child: Text(
-                  widget.isPicker ? 'Selected' : 'Drop-off',
+                  widget.isPicker ? context.l10n.t('mapSelected') : context.l10n.t('mapDropOff'),
                   style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.error),
                 ),
               ),
@@ -288,14 +289,14 @@ class _RealGoogleMapViewState extends State<RealGoogleMapView> {
                   color: Colors.black.withValues(alpha: 0.75),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.touch_app_rounded, color: Colors.white, size: 16),
                     SizedBox(width: 8),
                     Text(
-                      'Tap anywhere on the map to set pin',
+                      context.l10n.t('mapTapToSetPin'),
                       style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ],

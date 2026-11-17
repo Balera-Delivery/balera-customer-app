@@ -77,13 +77,13 @@ void main() {
     expect(find.byIcon(Icons.phone_rounded), findsOneWidget);
     expect(find.byIcon(Icons.chat_bubble_rounded), findsOneWidget);
 
-    // 3. Verify Dynamic Status Banner Pill
-    expect(find.textContaining('In transit'), findsOneWidget);
+    // 3. Verify Dynamic Status Banner Pill + 4. Booking card badge
+    // Both now read "In transit" (translated label), so two matches are expected.
+    expect(find.textContaining('In transit'), findsNWidgets(2));
 
     // 4. Verify Booking Card & ID
     expect(find.text('Booking'), findsOneWidget);
     expect(find.text('#M87952264'), findsOneWidget);
-    expect(find.text('Transit'), findsOneWidget);
 
     // 5. Verify 6-step flow stepper without minutes
     expect(find.text('1. Order submitted'), findsOneWidget);
@@ -100,8 +100,10 @@ void main() {
     expect(find.text('To'), findsOneWidget);
     expect(find.text('Diriyah, Bale Robe'), findsOneWidget);
     expect(find.text('Order Cost'), findsOneWidget);
-    expect(find.text('Customer'), findsOneWidget);
-    expect(find.text('Faisa Mohammed'), findsOneWidget);
+    // No logged-in user in this test: the label and the neutral fallback name both read
+    // "Customer" (the old fake placeholder name "Faisa Mohammed" was removed).
+    expect(find.text('Customer'), findsNWidgets(2));
+    expect(find.text('Faisa Mohammed'), findsNothing);
     expect(find.text('Amelia'), findsNothing);
 
     // 7. Verify Order & Item Details card has been removed

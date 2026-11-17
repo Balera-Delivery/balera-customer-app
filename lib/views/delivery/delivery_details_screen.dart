@@ -20,7 +20,7 @@ class DeliveryDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final customerName = authProvider.currentUser?.fullName ?? 'Faisa Mohammed';
+    final customerName = authProvider.currentUser?.fullName ?? context.l10n.t('customer');
     final customerPhone = authProvider.currentUser?.phoneNumber ?? '0912345678';
 
     return Scaffold(
@@ -479,9 +479,9 @@ class DeliveryDetailsScreen extends StatelessWidget {
         return Image.memory(
           bytes,
           fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => const Padding(
-            padding: EdgeInsets.all(32.0),
-            child: Text('Could not render receipt image', style: TextStyle(color: Colors.white70)),
+          errorBuilder: (errorContext, __, ___) => Padding(
+            padding: const EdgeInsets.all(32.0),
+            child: Text(errorContext.l10n.t('receiptCouldNotLoad'), style: const TextStyle(color: Colors.white70)),
           ),
         );
       } catch (e) {
@@ -495,9 +495,9 @@ class DeliveryDetailsScreen extends StatelessWidget {
     return Image.network(
       receiptUrl,
       fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => const Padding(
-        padding: EdgeInsets.all(32.0),
-        child: Text('Receipt Image Preview', style: TextStyle(color: Colors.white70)),
+      errorBuilder: (errorContext, __, ___) => Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Text(errorContext.l10n.t('receiptImagePreview'), style: const TextStyle(color: Colors.white70)),
       ),
     );
   }

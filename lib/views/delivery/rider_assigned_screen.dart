@@ -81,7 +81,7 @@ class RiderAssignedScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            rider?.fullName ?? 'Abdi Tesfaye',
+                            rider?.fullName ?? context.l10n.t('assigningRider'),
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,

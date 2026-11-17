@@ -84,7 +84,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             icon: Icons.notifications_none_rounded,
                             title: l10n.noNotifications,
                             message: _selectedFilter == 'Unread'
-                                ? 'You have read all your alerts!'
+                                ? context.l10n.t('allAlertsRead')
                                 : 'No notifications match "$_selectedFilter" category.',
                           ),
                         ],
@@ -390,6 +390,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          if (!notif.isRead) ...[
+                            Container(
+                              width: 7.5,
+                              height: 7.5,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF0052EA),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
                           Expanded(
                             child: Text(
                               notif.title,
@@ -425,24 +436,36 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ],
                   ),
                 ),
-                if (!notif.isRead) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 7.5,
-                    height: 7.5,
-                    margin: const EdgeInsets.only(top: 4),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF0052EA),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
+                const SizedBox(width: 4),
+                // Delete just this alert
+                IconButton(
+                  tooltip: context.l10n.t('deleteAlert'),
+                  onPressed: () => _deleteOne(context, notif, notificationProvider),
+                  icon: const Icon(Icons.delete_outline_rounded, size: 21, color: Color(0xFF94A3B8)),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+                  splashRadius: 20,
+                ),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  void _deleteOne(BuildContext context, NotificationModel notif, NotificationProvider notificationProvider) {
+    HapticFeedback.lightImpact();
+    notificationProvider.deleteNotification(notif.id);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.t('alertDeleted')),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   // Clear all confirmation dialog

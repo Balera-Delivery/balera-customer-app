@@ -49,7 +49,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
           children: [
             // Section 1: Order & Delivery Tracking
-            _buildSectionHeader('ORDER & DISPATCH ALERTS'),
+            _buildSectionHeader(context.l10n.t('orderDispatchAlerts')),
             _buildCardGroup([
               _buildSettingTile(
                 icon: Icons.local_shipping_outlined,
@@ -85,7 +85,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             const SizedBox(height: 24),
 
             // Section 2: Sound & Vibration
-            _buildSectionHeader('DEVICE & SOUND PREFERENCES'),
+            _buildSectionHeader(context.l10n.t('deviceSoundPreferences')),
             _buildCardGroup([
               _buildSettingTile(
                 icon: Icons.volume_up_outlined,
@@ -101,7 +101,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             const SizedBox(height: 24),
 
             // Section 3: Promotions & Marketing
-            _buildSectionHeader('SPECIAL OFFERS & ANNOUNCEMENTS'),
+            _buildSectionHeader(context.l10n.t('offersAnnouncements')),
             _buildCardGroup([
               _buildSettingTile(
                 icon: Icons.local_offer_outlined,
@@ -136,9 +136,9 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     child: const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.primary),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Settings are saved automatically. You can also customize system permissions directly in Android App Settings.',
+                      context.l10n.t('settingsSavedAutomatically'),
                       style: TextStyle(
                         fontSize: 12,
                         color: Color(0xFF64748B),

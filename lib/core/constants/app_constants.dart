@@ -1,5 +1,5 @@
 class AppConstants {
-  static const String appName = 'Balerra Delivery';
+  static const String appName = 'Balera Delivery';
   static const String appVersion = '1.0.0';
 
   // Storage Keys
@@ -10,9 +10,10 @@ class AppConstants {
   static const String keyLastNavIndex = 'last_nav_index';
   static const String keyLanguage = 'app_language_code';
 
-  // Timeouts (Increased to 30s connect / 45s receive to prevent timeout aborts)
-  static const int connectTimeoutSeconds = 30;
-  static const int receiveTimeoutSeconds = 45;
+  // Timeouts: if the server can't be reached, tell the user within ~10 s instead of a long spinner.
+  // Receive allows more time because responses (e.g. full menu) can be larger on slow mobile data.
+  static const int connectTimeoutSeconds = 10;
+  static const int receiveTimeoutSeconds = 25;
 
   // Delivery Statuses (Backend Uppercase Enums)
   static const String statusPending = 'PENDING';

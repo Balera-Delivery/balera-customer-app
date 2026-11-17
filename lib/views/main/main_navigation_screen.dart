@@ -37,11 +37,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
   @override
   void initState() {
     super.initState();
-    // Continuous subtle breathing pulse & glowing animation for center action button
+    // Subtle breathing pulse & glow for the center action button. It pulses a few times to draw
+    // attention, then rests (a never-ending animation redraws the screen ~60x/second and drains battery).
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1800),
-    )..repeat(reverse: true);
+    );
+    _pulseFewTimes();
 
     _scaleAnimation = Tween<double>(begin: 1.0, end: 1.08).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
@@ -59,6 +61,26 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     StorageService.saveLastNavIndex(_currentIndex);
   }
 
+  bool _isPulsing = false;
+
+  /// Plays the center-button pulse 3 times, then stops at rest.
+  Future<void> _pulseFewTimes() async {
+    if (_isPulsing) return;
+    _isPulsing = true;
+    try {
+      for (var i = 0; i < 3; i++) {
+        if (!mounted) return;
+        await _pulseController.forward().orCancel;
+        if (!mounted) return;
+        await _pulseController.reverse().orCancel;
+      }
+    } on TickerCanceled {
+      // Screen closed mid-animation: nothing to do.
+    } finally {
+      _isPulsing = false;
+    }
+  }
+
   @override
   void dispose() {
     _pulseController.dispose();
@@ -72,7 +94,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       });
       StorageService.saveLastNavIndex(index);
       if (index == 0) {
-        context.read<DeliveryProvider>().fetchDeliveries();
+        context.read<DeliveryProvider>().fetchDeliveries(silent: true);
+        _pulseFewTimes(); // gentle reminder of the main action when returning Home
       }
     }
   }
@@ -86,7 +109,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       extendBody: true,
       body: IndexedStack(
         index: _currentIndex,
-        children: _screens,
+        children: [
+          // Hidden tabs stay alive but have tickers/animations paused, and screens can check
+          // TickerMode.of(context) to skip background work (e.g. auto-refresh) when not visible.
+          for (var i = 0; i < _screens.length; i++)
+            TickerMode(enabled: i == _currentIndex, child: _screens[i]),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(

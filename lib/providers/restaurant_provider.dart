@@ -1,9 +1,12 @@
+import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../core/utils/partner_product_rotation_util.dart';
-import '../data/fallback_hotel_data.dart';
+import '../models/checkout_quote.dart';
 import '../models/food_item_model.dart';
 import '../models/restaurant_model.dart';
 import '../services/restaurant_service.dart';
+import '../services/storage_service.dart';
 
 class CartItem {
   final FoodItemModel food;
@@ -38,14 +41,33 @@ class RestaurantProvider extends ChangeNotifier {
   List<RestaurantModel> get restaurants => _restaurants;
   List<FoodItemModel> get foods => _foods;
 
-  /// Fair Partner Product Rotation feed:
-  /// Ensures all active food partners receive balanced, fair visibility throughout the feed
-  /// with deterministic daily rotation, no consecutive partner products, and priority diversity.
+  /// New random seed every app launch: customers see a fresh mix of hotels and dishes each time
+  /// they open the app, while the order stays the same during that session.
+  final int _sessionSeed = Random().nextInt(1 << 31);
+
+  /// Increases whenever the restaurant/food catalog changes (used to cache derived lists).
+  int _catalogVersion = 0;
+  int get catalogVersion => _catalogVersion;
+
+  List<FoodItemModel>? _rotatedCache;
+  int _rotatedCacheVersion = -1;
+
+  void _markCatalogChanged() {
+    _catalogVersion++;
+  }
+
+  /// Fair Partner Product Rotation feed (random per app launch, fair across hotels).
+  /// Calculated once per catalog change instead of on every screen redraw.
   List<FoodItemModel> get rotatedFoods {
-    return PartnerProductRotationUtil.rotateProducts(
-      foods: _foods,
-      restaurants: _restaurants,
-    );
+    if (_rotatedCache == null || _rotatedCacheVersion != _catalogVersion) {
+      _rotatedCache = PartnerProductRotationUtil.rotateProducts(
+        foods: _foods,
+        restaurants: _restaurants,
+        sessionSeed: _sessionSeed,
+      );
+      _rotatedCacheVersion = _catalogVersion;
+    }
+    return _rotatedCache!;
   }
 
   RestaurantModel? get selectedRestaurant => _selectedRestaurant;
@@ -85,12 +107,12 @@ class RestaurantProvider extends ChangeNotifier {
     return null;
   }
 
-  /// Standard delivery fee constant in Birr
-  static const double standardDeliveryFee = 100.0;
-
-  /// Calculates total delivery fee for food orders.
-  /// Fixed at flat 100 Birr.
-  double get totalDeliveryFee => standardDeliveryFee;
+  /// Cart as request lines (dish ID + quantity) for the checkout quote and order.
+  /// Delivery fees are NOT calculated in the app: the backend quote is the only price source
+  /// (highest restaurant fee + an extra-stop fee per additional restaurant).
+  List<CartLineRequest> get cartLines => _cart.values
+      .map((item) => CartLineRequest(foodItemId: item.food.id, quantity: item.quantity))
+      .toList();
 
   bool get isLoading => _isLoading;
   bool get isLoadingMenu => _isLoadingMenu;
@@ -107,10 +129,40 @@ class RestaurantProvider extends ChangeNotifier {
   }
 
   RestaurantProvider() {
-    _restaurants.addAll(_getFallbackRestaurants());
-    _populateFallbackFoods();
+    // Show the real menu saved from the last visit instantly (no fake sample hotels),
+    // then refresh it from the server in the background.
+    _loadCachedCatalog();
     fetchRestaurants();
     fetchFoods();
+  }
+
+  void _loadCachedCatalog() {
+    try {
+      final raw = StorageService.getCatalog();
+      if (raw == null) return;
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      _restaurants.addAll((data['restaurants'] as List? ?? [])
+          .map((e) => RestaurantModel.fromJson(e as Map<String, dynamic>)));
+      _foods.addAll((data['foods'] as List? ?? [])
+          .map((e) => FoodItemModel.fromJson(e as Map<String, dynamic>)));
+      _populateFoodsFromRestaurants();
+      _markCatalogChanged();
+    } catch (_) {
+      // Corrupt or old cache: ignore it, the server data replaces it shortly.
+      _restaurants.clear();
+      _foods.clear();
+    }
+  }
+
+  /// Saves the current real catalog so the next app launch can show it immediately.
+  void _saveCatalog() {
+    if (_restaurants.isEmpty && _foods.isEmpty) return;
+    try {
+      StorageService.saveCatalog(jsonEncode({
+        'restaurants': _restaurants.map((r) => r.toJson()).toList(),
+        'foods': _foods.map((f) => f.toJson()).toList(),
+      }));
+    } catch (_) {}
   }
 
   void _populateFallbackFoods() {
@@ -178,14 +230,15 @@ class RestaurantProvider extends ChangeNotifier {
       }
       _errorMessage = null;
     } else {
-      if (_restaurants.isEmpty) {
-        _restaurants.addAll(_getFallbackRestaurants());
-      }
+      // Keep whatever real data we already have (saved catalog). Never show fake sample hotels:
+      // their IDs don't exist on the server, so customers couldn't order from them.
       _errorMessage = response.message.isNotEmpty ? response.message : 'Failed to load hotels.';
     }
 
     // Refresh foods so any new partner foods or restaurants are merged immediately
     _populateFoodsFromRestaurants();
+    _markCatalogChanged();
+    if (_errorMessage == null && _searchQuery.isEmpty) _saveCatalog();
 
     _isLoading = false;
     notifyListeners();
@@ -247,18 +300,17 @@ class RestaurantProvider extends ChangeNotifier {
         );
       }
     } else {
-      // If backend foods endpoint is empty or offline, fallback to hotel menus
+      // Offline or empty response: rebuild dishes from the real hotel menus we already have.
       if (_foods.isEmpty) {
         _populateFallbackFoods();
       }
     }
 
+    _markCatalogChanged();
+    if (response.success && search == null && category == null) _saveCatalog();
+
     _isLoadingFoods = false;
     notifyListeners();
-  }
-
-  static List<RestaurantModel> _getFallbackRestaurants() {
-    return FallbackHotelData.restaurants;
   }
 
   // Select a hotel and load its menu if needed (initially dish is not chosen until customer picks one)
@@ -302,14 +354,9 @@ class RestaurantProvider extends ChangeNotifier {
 
     // Automatically set the restaurant that owns this dish
     final matchedRestaurant = _restaurants.cast<RestaurantModel?>().firstWhere(
-      (r) => r != null && (r.id == foodItem.restaurantId || r.code == foodItem.restaurantId),
-      orElse: () {
-        // Fallback search in fallback hotels
-        return FallbackHotelData.restaurants.cast<RestaurantModel?>().firstWhere(
-          (r) => r != null && (r.id == foodItem.restaurantId || r.code == foodItem.restaurantId || r.name == foodItem.restaurantName),
-          orElse: () => null,
-        );
-      },
+      (r) => r != null &&
+          (r.id == foodItem.restaurantId || r.code == foodItem.restaurantId || r.name == foodItem.restaurantName),
+      orElse: () => null,
     );
 
     if (matchedRestaurant != null) {
@@ -419,7 +466,7 @@ class RestaurantProvider extends ChangeNotifier {
           final q = item.quantity > 1 ? '${item.quantity}x ' : '';
           return '$q${item.food.name}';
         }).join(', ');
-        final totalPriceStr = '${totalCartPrice.toStringAsFixed(0)} Birr';
+        final totalPriceStr = 'ETB ${totalCartPrice.toStringAsFixed(0)}';
         return '$itemsSummary (Total: $totalPriceStr) - $pName';
       }
 
@@ -433,7 +480,7 @@ class RestaurantProvider extends ChangeNotifier {
         partnerSummaries.add('[$pName]: $dishStr');
       });
 
-      final totalPriceStr = '${totalCartPrice.toStringAsFixed(0)} Birr';
+      final totalPriceStr = 'ETB ${totalCartPrice.toStringAsFixed(0)}';
       return '${partnerSummaries.join(' + ')} (Total: $totalPriceStr)';
     }
 
@@ -442,7 +489,7 @@ class RestaurantProvider extends ChangeNotifier {
     }
     final dish = _selectedFoodItem!.name;
     final qty = _selectedQuantity > 1 ? '${_selectedQuantity}x ' : '';
-    final price = '${(_selectedFoodItem!.price * _selectedQuantity).toStringAsFixed(0)} Birr';
+    final price = 'ETB ${(_selectedFoodItem!.price * _selectedQuantity).toStringAsFixed(0)}';
     return '$qty$dish ($price) - ${_selectedRestaurant?.name ?? "Partner"}';
   }
 }
