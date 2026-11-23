@@ -1859,7 +1859,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     topRight: Radius.circular(19),
                   ),
                 ),
-                child: food.image != null && food.image!.startsWith('http')
+                child: food.image != null && food.image!.trim().isNotEmpty
                     ? ClipRRect(
                         borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(19),

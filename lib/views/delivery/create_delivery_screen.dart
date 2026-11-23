@@ -1292,7 +1292,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
       color: _primarySoft,
       child: const Icon(Icons.storefront_rounded, color: _primary, size: 24),
     );
-    final avatar = restaurant?.avatar;
+    final partnerImg = restaurant?.displayImage;
 
     return Material(
       color: Colors.white,
@@ -1312,8 +1312,8 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
                 child: SizedBox(
                   width: 48,
                   height: 48,
-                  child: avatar != null && avatar.isNotEmpty
-                      ? AppNetworkImage(avatar, fit: BoxFit.cover, decodeWidth: 96, errorBuilder: (_) => placeholder)
+                  child: partnerImg != null && partnerImg.isNotEmpty
+                      ? AppNetworkImage(partnerImg, fit: BoxFit.cover, decodeWidth: 96, errorBuilder: (_) => placeholder)
                       : placeholder,
                 ),
               ),
@@ -3112,9 +3112,9 @@ class _RestaurantPickerSheetState extends State<_RestaurantPickerSheet> {
                                   width: 50,
                                   height: 50,
                                   color: const Color(0xFFE0F2FE),
-                                  child: item.avatar != null && item.avatar!.isNotEmpty
+                                  child: item.displayImage != null && item.displayImage!.isNotEmpty
                                       ? AppNetworkImage(
-                                          item.avatar!,
+                                          item.displayImage!,
                                           fit: BoxFit.cover,
                                           decodeWidth: 50,
                                           errorBuilder: (_) =>
