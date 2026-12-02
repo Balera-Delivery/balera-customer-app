@@ -53,6 +53,31 @@ class RestaurantModel {
     this.updatedAt,
   });
 
+  /// Primary display image URL or Data URI for the restaurant.
+  /// Prioritizes updated/uploaded images over legacy placeholder Unsplash URLs.
+  String? get displayImage {
+    final b = banner?.trim();
+    final a = avatar?.trim();
+
+    // 1. Check if banner has a custom uploaded image (data URI or non-unsplash URL)
+    if (b != null && b.isNotEmpty && !b.endsWith('.svg') && !b.contains('unsplash.com')) {
+      return b;
+    }
+    // 2. Check if avatar has a custom uploaded image
+    if (a != null && a.isNotEmpty && !a.endsWith('.svg') && !a.contains('unsplash.com')) {
+      return a;
+    }
+    // 3. Fallback to banner if valid and not a local web svg
+    if (b != null && b.isNotEmpty && !b.endsWith('.svg')) {
+      return b;
+    }
+    // 4. Fallback to avatar if not unsplash placeholder
+    if (a != null && a.isNotEmpty && !a.endsWith('.svg') && !a.contains('unsplash.com')) {
+      return a;
+    }
+    return null;
+  }
+
   factory RestaurantModel.fromJson(Map<String, dynamic> json) {
     List<String> parsedAliases = [];
     if (json['aliases'] is List) {

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 
 class PartnerCoverImage extends StatelessWidget {
@@ -20,13 +21,31 @@ class PartnerCoverImage extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget content;
 
-    final isNetworkUrl = bannerUrl != null &&
-        bannerUrl!.isNotEmpty &&
-        (bannerUrl!.startsWith('http://') || bannerUrl!.startsWith('https://'));
+    final trimmed = bannerUrl?.trim();
+    final isDataUri = trimmed != null && trimmed.startsWith('data:image');
+    final isNetworkUrl = trimmed != null &&
+        trimmed.isNotEmpty &&
+        (trimmed.startsWith('http://') || trimmed.startsWith('https://')) &&
+        !trimmed.endsWith('.svg');
 
-    if (isNetworkUrl) {
+    if (isDataUri) {
+      try {
+        final commaIdx = trimmed.indexOf(',');
+        final base64Str = commaIdx != -1 ? trimmed.substring(commaIdx + 1) : trimmed;
+        final bytes = base64Decode(base64Str.trim());
+        content = Image.memory(
+          bytes,
+          height: height,
+          width: width ?? double.infinity,
+          fit: fit,
+          errorBuilder: (_, __, ___) => _buildBaleraDefaultBanner(),
+        );
+      } catch (_) {
+        content = _buildBaleraDefaultBanner();
+      }
+    } else if (isNetworkUrl) {
       content = Image.network(
-        bannerUrl!,
+        trimmed,
         height: height,
         width: width ?? double.infinity,
         fit: fit,

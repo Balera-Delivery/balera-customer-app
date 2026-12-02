@@ -20,6 +20,7 @@ import '../delivery/delivery_tracking_screen.dart';
 import '../history/delivery_history_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../../services/promotion_service.dart';
+import 'coming_soon_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -1490,6 +1491,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         'iconColor': const Color(0xFFDB2777),
         'category': DeliveryCategory.other,
         'itemType': 'Online Orders',
+        'isComingSoon': true,
       },
       {
         'title': context.tr('document'),
@@ -1541,11 +1543,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   icon: s['icon'] as IconData,
                   bgColor: s['color'] as Color,
                   iconColor: s['iconColor'] as Color,
-                  onTap: () => _openCategory(
-                    context,
-                    category: s['category'] as DeliveryCategory,
-                    itemType: s['itemType'] as String,
-                  ),
+                  onTap: () {
+                    if (s['isComingSoon'] == true) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ComingSoonScreen(
+                            serviceName: s['title'] as String,
+                            icon: s['icon'] as IconData,
+                            iconColor: s['iconColor'] as Color,
+                            bgColor: s['color'] as Color,
+                          ),
+                        ),
+                      );
+                    } else {
+                      _openCategory(
+                        context,
+                        category: s['category'] as DeliveryCategory,
+                        itemType: s['itemType'] as String,
+                      );
+                    }
+                  },
                 ),
               ),
             );
@@ -1859,7 +1877,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     topRight: Radius.circular(19),
                   ),
                 ),
-                child: food.image != null && food.image!.startsWith('http')
+                child: food.image != null && food.image!.trim().isNotEmpty
                     ? ClipRRect(
                         borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(19),
