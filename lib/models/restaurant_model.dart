@@ -64,7 +64,7 @@ class RestaurantModel {
       return b;
     }
     // 2. Check if avatar has a custom uploaded image
-    if (a != null && a.isNotEmpty && !a.contains('unsplash.com')) {
+    if (a != null && a.isNotEmpty && !a.endsWith('.svg') && !a.contains('unsplash.com')) {
       return a;
     }
     // 3. Fallback to banner if valid and not a local web svg
@@ -72,7 +72,7 @@ class RestaurantModel {
       return b;
     }
     // 4. Fallback to avatar if not unsplash placeholder
-    if (a != null && a.isNotEmpty && !a.contains('unsplash.com')) {
+    if (a != null && a.isNotEmpty && !a.endsWith('.svg') && !a.contains('unsplash.com')) {
       return a;
     }
     return null;

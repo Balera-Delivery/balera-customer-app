@@ -11,6 +11,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/widgets/app_network_image.dart';
 import '../../core/widgets/language_selector_sheet.dart';
+import '../../core/widgets/partner_cover_image.dart';
 import '../../models/checkout_quote.dart';
 import '../../models/food_item_model.dart';
 import '../../models/restaurant_model.dart';
@@ -1288,11 +1289,7 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
       if (restaurant != null && restaurant.address.trim().isNotEmpty) restaurant.address.trim(),
       if (restaurant != null && restaurant.deliveryTime.trim().isNotEmpty) restaurant.deliveryTime.trim(),
     ];
-    final placeholder = Container(
-      color: _primarySoft,
-      child: const Icon(Icons.storefront_rounded, color: _primary, size: 24),
-    );
-    final partnerImg = restaurant?.displayImage;
+    final bannerUrl = restaurant?.displayImage ?? restaurant?.banner;
 
     return Material(
       color: Colors.white,
@@ -1300,51 +1297,139 @@ class _CreateDeliveryScreenState extends State<CreateDeliveryScreen> {
         borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: _line),
       ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _openRestaurantPicker(context),
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: partnerImg != null && partnerImg.isNotEmpty
-                      ? AppNetworkImage(partnerImg, fit: BoxFit.cover, decodeWidth: 96, errorBuilder: (_) => placeholder)
-                      : placeholder,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      restaurant?.name ?? context.l10n.t('chooseRestaurant'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _ink),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Prominent Partner Cover Banner (matches Admin Dashboard 1:1)
+            SizedBox(
+              height: 115,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  PartnerCoverImage(
+                    bannerUrl: bannerUrl,
+                    fit: BoxFit.cover,
+                  ),
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.black.withValues(alpha: 0.55),
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.25),
+                        ],
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                      ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      restaurant == null ? context.l10n.t('tapToSeePartners') : subtitleParts.join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, color: _slate),
+                  ),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.sync_alt_rounded, size: 12.5, color: Colors.white),
+                          const SizedBox(width: 4),
+                          Text(
+                            context.l10n.t('change'),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                  if (restaurant != null)
+                    Positioned(
+                      bottom: 8,
+                      left: 12,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF00C853),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          restaurant.status.toUpperCase(),
+                          style: const TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Text(
-                context.l10n.t('change'),
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _primary),
+            ),
+            // Partner name & details row
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          restaurant?.name ?? context.l10n.t('chooseRestaurant'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _ink),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          restaurant == null ? context.l10n.t('tapToSeePartners') : subtitleParts.join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13, color: _slate),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (restaurant != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.star_rounded, size: 14, color: Color(0xFFD97706)),
+                          const SizedBox(width: 3),
+                          Text(
+                            restaurant.rating.toStringAsFixed(1),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF92400E),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -3108,19 +3193,13 @@ class _RestaurantPickerSheetState extends State<_RestaurantPickerSheet> {
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
-                                child: Container(
-                                  width: 50,
-                                  height: 50,
-                                  color: const Color(0xFFE0F2FE),
-                                  child: item.displayImage != null && item.displayImage!.isNotEmpty
-                                      ? AppNetworkImage(
-                                          item.displayImage!,
-                                          fit: BoxFit.cover,
-                                          decodeWidth: 50,
-                                          errorBuilder: (_) =>
-                                              const Icon(Icons.restaurant_rounded, color: AppColors.primary, size: 24),
-                                        )
-                                      : const Icon(Icons.restaurant_rounded, color: AppColors.primary, size: 24),
+                                child: SizedBox(
+                                  width: 54,
+                                  height: 54,
+                                  child: PartnerCoverImage(
+                                    bannerUrl: item.displayImage ?? item.banner,
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 10),
